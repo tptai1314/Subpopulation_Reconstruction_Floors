@@ -10,9 +10,13 @@ Architecture & Training Protocol (matching Anchor #33028 Section G.4):
   - Strictly disjoint D_train from Step 2A splits (Req 6 compliant)
 
 Compares two zero-extra-DP-cost equalisation branches:
-  1. `plain`   : Lower q_min = q_mult * q_0 for the 2 lowest-floor minority classes.
-  2. `reweight`: Pre-clip loss reweighting (w_min = min(1/q_mult, 3.0) BEFORE C=1.0 clip)
-                 + post-processing logit adjustment (tau * log(q_g / q_0), zero DP cost).
+  1. `plain`   : Lower q_min = q_mult * q_0 for the 2 lowest-floor minority classes,
+                 plus post-hoc Logit Adjustment (-tau * log(pi_eff)) at evaluation.
+  2. `reweight`: Logit-Adjusted DP-SGD Training Loss (Menon et al., ICLR 2021):
+                 adds +tau_train * log(pi_eff) inside cross-entropy BEFORE C=1.0 clip.
+                 Unlike scalar pre-clip loss weighting (which L2 clipping cancels whenever
+                 ||g_i|| >= C), logit adjustment rotates per-example gradient directions
+                 while preserving exact L2 sensitivity <= C (zero extra DP cost).
 """
 
 import argparse
@@ -148,6 +152,9 @@ def train_and_eval_one_run(
     microbatch_size: int = 64,
     ema_decay: float = 0.999,
     reweight_mode: str = "plain",
+    public_class_weights: np.ndarray = None,
+    tau_train: float = 1.0,
+    tau_post: float = 1.0,
     seed: int = 0,
 ):
     device = X_train_gpu.device
@@ -166,10 +173,21 @@ def train_and_eval_one_run(
     probs = np.where(is_min_train, q_min, q_maj).astype(np.float64)
     exp_batch = float(np.sum(probs))
 
-    # Pre-clip loss weight for minority samples (preserves exact L2 sensitivity C!)
-    w_min_loss = min(q_maj / max(q_min, 1e-6), 3.0) if reweight_mode == "reweight" else 1.0
-    sample_weights_gpu = torch.tensor(
-        np.where(is_min_train, w_min_loss, 1.0), device=device, dtype=torch.float32
+    # Public effective sampling prior pi_eff_k propto (public_class_weight_k * q_k)
+    # Uses only predetermined public protocol ratios & public (q_maj, q_min) -> 0 DP cost.
+    if public_class_weights is None:
+        public_class_weights = np.ones(10, dtype=np.float64)
+    q_per_class = np.array([q_min if c in minority_classes else q_maj for c in range(10)], dtype=np.float64)
+    pi_eff = public_class_weights * q_per_class
+    pi_eff = pi_eff / np.sum(pi_eff)
+    log_pi_eff_np = np.log(np.maximum(pi_eff, 1e-12))
+
+    # Training-time Logit Adjustment (Menon et al., ICLR 2021):
+    # Adding +tau_train * log(pi_eff) rotates per-example gradients so L2 clip (C=1) does NOT cancel it.
+    train_logit_bias = (
+        torch.tensor(tau_train * log_pi_eff_np, device=device, dtype=torch.float32).view(1, 10)
+        if reweight_mode == "reweight"
+        else None
     )
 
     t_start = time.time()
@@ -179,7 +197,7 @@ def train_and_eval_one_run(
         grad_sums = [torch.zeros_like(p) for p in params]
 
         if len(batch_idx) > 0:
-            # Process in microbatches so 24 GB VRAM never OOMs even at b=1024, augmult=4
+            # Process in microbatches so VRAM never OOMs even at b=1024, augmult=4
             for mb_start in range(0, len(batch_idx), microbatch_size):
                 mb_idx = batch_idx[mb_start : mb_start + microbatch_size]
                 B_mb = len(mb_idx)
@@ -187,11 +205,12 @@ def train_and_eval_one_run(
 
                 imgs = apply_augmult_gpu(X_train_gpu[idx_t], augmult=augmult)
                 ys = y_train_gpu[idx_t].repeat(augmult)
-                ws = sample_weights_gpu[idx_t].repeat(augmult)
 
                 model.zero_grad(set_to_none=True)
                 logits = model(imgs)
-                per_ex_loss = F.cross_entropy(logits, ys, reduction="none") * ws
+                if train_logit_bias is not None:
+                    logits = logits + train_logit_bias
+                per_ex_loss = F.cross_entropy(logits, ys, reduction="none")
                 # Divide by augmult so summed backward averages the K augmentations
                 loss = torch.sum(per_ex_loss) / float(augmult)
                 loss.backward()
@@ -248,11 +267,12 @@ def train_and_eval_one_run(
 
     acc_all, acc_maj, acc_min = eval_logits(all_logits)
 
-    # Zero-DP-cost Post-Processing Logit Adjustment: boost minority logits by log(q_maj / q_min)
-    adj = torch.zeros(10, dtype=torch.float32)
-    for c in minority_classes:
-        adj[c] = math.log(max(1.0, q_maj / max(q_min, 1e-6)))
-    acc_all_la, acc_maj_la, acc_min_la = eval_logits(all_logits + 0.5 * adj.unsqueeze(0))
+    # Zero-DP-cost Post-Processing Logit Adjustment (Menon et al., ICLR 2021):
+    # Subtract tau_post * log(pi_eff) -> boosts undersampled minority logits by +tau_post * log(pi_maj/pi_min).
+    # For `reweight` (already trained with tau_train=1.0), apply mild 0.5*tau_post check; for `plain`, full tau_post.
+    eff_tau_post = tau_post if reweight_mode == "plain" else 0.5 * tau_post
+    post_adj = torch.tensor(-eff_tau_post * log_pi_eff_np, dtype=torch.float32).view(1, 10)
+    acc_all_la, acc_maj_la, acc_min_la = eval_logits(all_logits + post_adj)
 
     return {
         "acc_all": acc_all, "acc_maj": acc_maj, "acc_min": acc_min,
@@ -304,12 +324,15 @@ def main():
     test_ds = datasets.CIFAR10(root=args.data_dir, train=False, download=True)
 
     train_idx_list = []
+    public_class_counts = np.zeros(10, dtype=np.float64)
     for c in range(10):
         c_idx = splits[f"c{c}_train"]
         if c in minority_classes:
             c_idx = c_idx[: min(args.min_train_cap, len(c_idx))]
         train_idx_list.append(c_idx)
+        public_class_counts[c] = float(len(c_idx))
     train_idx = np.concatenate(train_idx_list)
+    public_class_weights = public_class_counts / np.sum(public_class_counts)
 
     X_tr = torch.from_numpy(train_ds.data[train_idx]).permute(0, 3, 1, 2).float() / 255.0
     X_tr = ((X_tr - CIFAR_MEAN) / CIFAR_STD).to(device)
@@ -357,8 +380,6 @@ def main():
 
         for mode in args.modes:
             for q_mult in args.q_mults:
-                if mode == "reweight" and q_mult == 1.0:
-                    continue  # identical to plain @ q_mult=1.0
                 q_min = q_base * q_mult
                 eps_min = compute_eps_rdp(q_min, sigma, T, delta)
                 gam_min = gamma_bits(q_min, sigma, T)
@@ -374,7 +395,8 @@ def main():
                     X_tr, y_tr, is_min_tr, X_te, y_te_np, minority_classes,
                     q_maj=q_base, q_min=q_min, sigma=sigma, T=T,
                     lr=args.lr, augmult=args.augmult, microbatch_size=args.microbatch,
-                    reweight_mode=mode, seed=args.seed,
+                    reweight_mode=mode, public_class_weights=public_class_weights,
+                    seed=args.seed,
                 )
 
                 row = {

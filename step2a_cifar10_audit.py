@@ -270,12 +270,22 @@ def main():
         extractor = ExactLPIPSFeatureExtractor(device=device)
         dim_lpips, err_lpips = extractor.verify_exactness()
         print(f"[VERIFIED] Psi_LPIPS dim={dim_lpips}, max | ||Psi(x)-Psi(y)||^2 - LPIPS | = {err_lpips:.2e}")
+        # Extract LPIPS ONLY for audit images (D_perp U D_est U D_targ), skipping D_train (>2x faster & less RAM)
+        audit_idx = np.unique(np.concatenate([
+            splits[f"c{c}_{part}"] for c in range(10) for part in ("perp", "est", "targ")
+        ]))
+        orig_to_compact = np.full(len(imgs_uint8), -1, dtype=np.int64)
+        orig_to_compact[audit_idx] = np.arange(len(audit_idx), dtype=np.int64)
+        lpips_splits = {
+            f"c{c}_{part}": orig_to_compact[splits[f"c{c}_{part}"]]
+            for c in range(10) for part in ("perp", "est", "targ")
+        }
         t_ext = time.time()
-        lpips_feats = extract_lpips_batched(imgs_uint8, extractor, batch_size=256)
-        print(f"[INFO] Extracted LPIPS features for 50,000 images in {time.time()-t_ext:.1f}s.")
+        lpips_feats = extract_lpips_batched(imgs_uint8[audit_idx], extractor, batch_size=256)
+        print(f"[INFO] Extracted LPIPS features for {len(audit_idx):,} audit images (skipped D_train) in {time.time()-t_ext:.1f}s.")
         K_lpips = [4, 8, 16, 32] if not args.smoke else [16, 32]
         audit_cache["lpips"] = run_modality_audit(
-            "lpips", lpips_feats, splits, m=32768, K_grid=K_lpips, nu2_grid=nu2_grid,
+            "lpips", lpips_feats, lpips_splits, m=32768, K_grid=K_lpips, nu2_grid=nu2_grid,
             gammas=gammas, n_est_small=args.n_est_small, n_mc_per_rep=args.n_mc,
             device=device, out_dir=args.out_dir, seed=args.seed + 500,
         )
