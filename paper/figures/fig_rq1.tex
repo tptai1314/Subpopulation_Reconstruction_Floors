@@ -1,0 +1,25 @@
+% RQ1 known-prior calculation: code/results/binary.csv.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[flooraxis,width=\dimexpr\linewidth-22pt\relax,height=45mm,
+  xlabel={Information cap $k_g$ (nats)},ylabel={MSE floor},
+  xmin=0,xmax=.7,xtick={0,.2,.4,.6},
+  ymin=-.006,ymax=.275,ytick={0,.05,.1,.15,.2,.25},
+  yticklabels={0,0.05,0.10,0.15,0.20,0.25},
+  legend style={at={(.97,.95)},anchor=north east,font=\footnotesize,draw=none}]
+\addplot+[groupcurve,mark repeat=7] table[col sep=comma,x=k,y=majority]
+  {code/results/binary.csv};
+\addlegendentry{Majority ($p=0.50$)}
+\addplot+[draw=mPurple,dashed,mark=o,mark options={draw=mPurple,fill=white,solid},
+  mark size=2pt,mark repeat=7]
+  table[col sep=comma,x=k,y=minority]{code/results/binary.csv};
+\addlegendentry{Minority ($p=0.01$)}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{The concentrated binary prior reaches a zero floor at a lower information cap.}
+Each curve evaluates the binary squared-error converse with its own known Bernoulli parameter.
+The horizontal coordinate is a bound on conditional leakage in nats.}
+\label{fig:rq1}
+\end{figure}
+

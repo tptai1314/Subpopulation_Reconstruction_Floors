@@ -1,0 +1,62 @@
+\section{Experiments}\label{sec:exp}
+We evaluate what a floor says in two stages. A known-prior control supplies ground truth for both the source term and a decoder's attainable error. The three benchmark protocols ask whether similar differences persist when the source must be estimated and the transcript comes from training. Results below identify which stage produced them.
+
+\input{sections/background}
+\subsection{RQ1. How does the conditional prior affect the floor?}
+\label{sec:rq1}
+Consider a binary feature with two groups. A tenth of the population belongs to the minority group, with $p_1=\Pr(X=1\mid G=1)=0.01$. In the other group $p_2=0.5$. Even when the transcript is constant, the pooled mean is $0.451$ and the pooled distortion floor is $0.247599$. The group-informed average is $0.22599$ and the minority floor is $0.0099$. The average exceeds this group's attainable risk even when the adversary has the same side information in both parts of the comparison. If we exchange the two conditional laws while preserving their frequencies, the smaller group has the larger floor. Rarity alone has no directional implication.
+
+Figure~\ref{fig:rq1} varies the information budget continuously for the same priors. At $k=h(0.01)\simeq0.056$ nats the conditional rate--distortion floor for the minority reaches zero. The majority reaches zero at $\log 2\simeq0.693$ nats. These thresholds belong to the source optimization over all channels. An actual release can disclose much less than its cap.
+
+\input{figures/fig_rq1}
+
+\paragraph{Prior-estimator ablation.}
+We independently sampled 100 synthetic reference sets at each of four group sizes and compared the disjoint-pair estimator with the all-pairs estimator in Appendix~\ref{app:ablation}. At $n_g=4096$, the minority's mean paired estimate was $0.00976$, close to the true $0.0099$, yet the finite-sample correction reduced all 100 lower endpoints to zero. The same construction yielded a mean majority lower endpoint of $0.2322$. At $n_g=16384$, the minority's paired lower endpoint averaged $0.00120$. The absolute error of a point estimate and the usefulness of a lower confidence bound can give different assessments of the same reference sample.
+\paragraph{CIFAR-10 finite catalog.}
+We retained half the cat class by a fixed hash before assigning reference roles. Of 4,725 public reference images, 247 were cats. Their prior MSE was $0.05167$, compared with $0.04448$ for the other 4,478 images. Under the uniform training schedule the conditional floors were $0.02364$ and $0.01645$, respectively. Here the deliberately thinned class has the \emph{higher} floor. The pooled floor of $0.01693$ exceeds the other group's lower certificate but falls below both group prior risks. Proposition~\ref{prop:witness} is therefore inconclusive for this informative release.
+\textbf{RQ1 answer.} The source law determines the zero-leakage floor. A more concentrated prior exhausts its guarantee earlier in the binary control; the CIFAR class made rare by sampling had the larger prior variance.
+
+\subsection{RQ2. Do informed reconstruction errors follow group floors?}
+For the constant-release control the squared-error minimizing decoder returns $p_g$. We sampled 100,000 independent Bernoulli targets per group for each of three seeds. Figure~\ref{fig:overview} compares measured error with the conditional optimum. Mean minority MSE was $0.00994$ (between-seed SD $0.00040$). Majority MSE was $0.25000$ (SD $0$) because the squared error at prediction $1/2$ is $1/4$ for either target value. Agreement here checks the scoring convention, side information and units.
+
+For the benchmark study use a small DP-SGD softmax model. Compare the pooled floor with each conditional floor, and record error for an informed decoder and a decoder whose selection can depend on the group and the public training configuration. Both receive the same final model and all non-target records. Select the adaptive decoder using separate calibration trials, freeze that selection, then score fresh trials. Keep the labels required by the classifier outside the reconstruction target. Reusing an evaluation target to choose the decoder would lower measured error even if the model revealed nothing.
+
+Table~\ref{tab:bench} and Figure~\ref{fig:rq2} reserve the matched comparisons. We will report signed slack $\widehat L_g-F_g$, the two groupwise error ranges, and the group with the minimum certificate. Use the same target trials across decoder variants. Stratify by dataset, experiment seed and group, then average seed means and give their sample SD. A reversal between two group rankings is informative even when both floors hold. A negative empirical slack calls for investigating sampling uncertainty, the source choice and the release ledger.
+\paragraph{A release with nonzero leakage.}
+We also trained a one-parameter least-squares model for one clipped Gaussian SGD step on synthetic Bernoulli targets. Its known background records all have zero gradient at initialization. A target of value one contributes a unit update if sampled; a target of value zero contributes nothing. The public denominator and learning rate are one. At $q=0.2$ and $\sigma=1.2$, the single released parameter is informative and the information cap is $0.03932$ nats. The group-informed posterior mean minimizes squared error for this fully specified control. Table~\ref{tab:scalar} shows that both mean errors are above their conditional floors, even with a decoder that attains the Bayes risk. This isolates a source of slack that persists with perfect prior knowledge. The converse permits any channel with information below the cap; this particular noisy update has a restricted likelihood.
+
+\begin{table}[t]
+\centering\caption{\textbf{The informed decoder leaves slack under one noisy training step.} Means and sample SDs use three seeds with 100,000 generated targets per group and seed.}
+\label{tab:scalar}
+% Source: code/results/binary_release.csv, produced by code/binary_release.py.
+\pgfplotstabletypeset[col sep=comma,columns={group,floor,mse,sd},
+columns/group/.style={column name=Group},
+columns/floor/.style={column name=Floor $\uparrow$},
+columns/mse/.style={column name=Decoder MSE},
+columns/sd/.style={column name=SD},
+every head row/.style={before row=\toprule,after row=\midrule},
+every last row/.style={after row=\bottomrule},fixed,precision=5]{code/results/binary_release.csv}
+\end{table}
+\textbf{RQ2 answer.} Synthetic informed errors coincide with the prior-only optimum in the constant-release control and exceed the calculated floors in the one-step DP-SGD control. Agreement on CelebA, CIFAR and ACS remains unmeasured.
+
+\begin{table}[t]
+\caption{\textbf{The thinned CIFAR class has the higher conditional floor.} All entries use within-benchmark MSE. Dashes denote unavailable values.\ifrqcomplete\ Measured means and SDs summarize three seeds.\else\ifrqready\ The empirical plot includes \rqparts.\fi\fi}
+\label{tab:bench}\centering
+% Source: code/results/rq2_table.csv, produced by code/evaluate.py
+\ifrqcomplete
+\pgfplotstabletypeset[col sep=comma,columns={datasetid,groupid,pooled,floor,mse,sd},fixed,precision=3,columns/datasetid/.style={column name=Set},columns/groupid/.style={column name=Grp.},columns/pooled/.style={column name=Pool},columns/floor/.style={column name=Floor},columns/mse/.style={column name=MSE},columns/sd/.style={column name=SD},every head row/.style={before row=\toprule,after row=\midrule},every last row/.style={after row=\bottomrule}]{code/results/rq2_table.csv}
+\else
+% Source: code/results/benchmark_table.csv, produced by code/summarize_benchmarks.py.
+\pgfplotstabletypeset[col sep=comma,string type,columns={source,group,pooled,floor,mse},columns/source/.style={column name=Set},columns/group/.style={column name=Group},columns/pooled/.style={column name=Pool},columns/floor/.style={column name=Floor},columns/mse/.style={column name=Error},every head row/.style={before row=\toprule,after row=\midrule},every last row/.style={after row=\bottomrule}]{code/results/benchmark_table.csv}
+\par\smallskip\footnotesize\emph{\placeholdertext}
+\fi
+\end{table}
+
+\subsection{RQ3. Can sampling equalise floors at fixed privacy?}
+On the binary source, we compared nine candidate rate ratios at $\bar q=0.02$, $T=100$, $\varepsilon_*=2$ and $\delta=10^{-5}$. We recomputed the Gaussian noise multiplier for each candidate. At uniform sampling the minority certificate was zero and the spread was $0.22250$. The retained design of smallest spread assigned the minority one tenth the majority sampling rate. Its noise multiplier was $1.1064$, its minimum floor $0.00977$ and its spread $0.21035$. Figure~\ref{fig:rq3} shows the computed design curve. These are schedule certificates based on known priors, so no trained model or utility measurement enters the calculation.
+
+The residual disparity has a source-side explanation. The minority's floor cannot exceed its prior variance of $0.0099$, even if its inclusion probability is zero. Achieving a common floor greater than that value is impossible in this example. Choosing to degrade the other group's bound can reduce the spread without helping the worst protected group. The minimum-floor constraint makes any such trade visible, although it cannot establish better privacy for a particular record.
+
+For CIFAR, non-cat images had the smaller uniform floor. All eight nonuniform candidates lowered the minimum. The guard therefore retained uniform sampling, with a minimum of $0.01645$ and a spread of $0.00719$. Across three fits, mean held-out accuracy was $25.21\%$ overall and zero for the 245 cat images. Tables~\ref{tab:cifarsched} and~\ref{tab:cifarutility} give the schedules and group-level utility. A larger reconstruction floor for cats coexisted with poor classification accuracy on that class.
+\textbf{RQ3 answer.} The search improved the synthetic certificates at fixed accounted privacy. On the CIFAR catalog the same criterion retained the uniform schedule.
+\input{figures/fig_rq3}

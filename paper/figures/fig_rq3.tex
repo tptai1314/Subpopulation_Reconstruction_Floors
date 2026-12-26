@@ -1,0 +1,32 @@
+% RQ3 known-prior schedules: code/results/allocation.csv.
+\begin{figure}[t]
+\centering
+\pgfplotstableread[col sep=comma]{code/results/allocation.csv}\MtenAlloc
+\pgfplotstableforeachcolumnelement{ratio}\of\MtenAlloc\as\MtenRatio{%
+  \ifdim\MtenRatio pt=1pt
+    \pgfplotstablegetelem{\pgfplotstablerow}{gap}\of\MtenAlloc
+    \xdef\MtenUniformGap{\pgfplotsretval}
+    \pgfplotstablegetelem{\pgfplotstablerow}{minimum}\of\MtenAlloc
+    \xdef\MtenUniformMin{\pgfplotsretval}
+  \fi}
+\begin{tikzpicture}
+\begin{semilogxaxis}[flooraxis,width=\dimexpr\linewidth-7pt\relax,height=46mm,
+  xlabel={Sampling-rate ratio $q_{\rm min}/q_{\rm maj}$},
+  ylabel={Change from uniform},
+  xtick={.1,.5,1,2,3},xticklabels={0.1,0.5,1,2,3},
+  xmin=.09,xmax=3.35,ymin=-.024,ymax=.014,
+  ytick={-.02,-.01,0,.01},yticklabels={$-0.02$,$-0.01$,0,0.01},
+  legend style={at={(.02,.05)},anchor=south west,font=\footnotesize,
+    draw=none,fill=white,inner sep=1pt}]
+\addplot+[allocationcurve] table[x=ratio,y expr=\MtenUniformGap-\thisrow{gap}]{\MtenAlloc};
+\addlegendentry{Gap reduction}
+\addplot+[groupcurve] table[x=ratio,y expr=\thisrow{minimum}-\MtenUniformMin]{\MtenAlloc};
+\addlegendentry{Minimum-floor gain}
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{\textbf{A smaller minority sampling rate narrows the synthetic floor gap.}
+Each marker compares a candidate schedule to uniform sampling at the same privacy cap and expected sample rate.
+Positive values indicate a smaller gap or a higher minimum floor, in squared-error units.
+Lines connect evaluated schedules.}
+\label{fig:rq3}
+\end{figure}

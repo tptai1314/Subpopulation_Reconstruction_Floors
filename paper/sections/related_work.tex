@@ -1,0 +1,6 @@
+\section{Related Work}\label{sec:related}
+\paragraph{Which reconstruction event?}
+\citet{balle} formalize an adversary who knows every other training record. \citet{hayes} bound reconstruction success in DP-SGD at a specified tolerance. A single success probability does not determine expected squared error. Prior-specific results also cover bounded scores. For instance, applying Lemma~C.4 of \citet{kulynych} to one minus normalized loss yields a group floor equal to prior-only risk minus a total-variation privacy bound. \citet{cairney} use source entropy to bound reconstruction under zero-concentrated DP. We specialize the source-specific converse of \citet{bourne} and bound the conditional leakage of the shared training run when the target's inclusion probability depends on group membership.
+
+\paragraph{Which disparity?}
+\citet{bagdasaryan} measure group differences in the accuracy lost to private training. A classifier can have equal prediction accuracy across groups whose records differ in predictability. \citet{boenisch} choose sampling rates to meet individual privacy requirements. Here a schedule is evaluated by the spread and minimum of its certified group distortions at a common privacy budget. Appendix~\ref{app:literature} details the assumptions behind other relevant comparisons.

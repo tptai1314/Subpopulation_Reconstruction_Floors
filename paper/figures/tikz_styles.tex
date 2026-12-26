@@ -1,0 +1,45 @@
+% Load tikz and pgfplots in the main preamble before this file.
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,
+  shapes.symbols,decorations.pathreplacing,patterns,matrix}
+\pgfplotsset{compat=1.18}
+\definecolor{mBlue}{HTML}{245A80}
+\definecolor{mRed}{HTML}{A14131}
+\definecolor{mGreen}{HTML}{236951}
+\definecolor{mPurple}{HTML}{664A87}
+\definecolor{mGray}{HTML}{4A5661}
+\tikzset{
+  mbox/.style={rectangle,rounded corners=2pt,align=center,
+    inner xsep=4pt,inner ysep=4pt,minimum height=8mm,
+    text width=22mm,line width=.65pt,font=\footnotesize},
+  honest/.style={mbox,draw=mBlue,fill=mBlue!7},
+  attack/.style={mbox,draw=mRed,fill=mRed!8,densely dotted,line width=.85pt},
+  defense/.style={mbox,draw=mGreen,fill=mGreen!8,double=mGreen!4,
+    double distance=.7pt,line width=.45pt},
+  theory/.style={mbox,draw=mPurple,fill=mPurple!8,sharp corners},
+  infra/.style={mbox,draw=mGray,fill=mGray!6,sharp corners},
+  flow/.style={-{Stealth[length=4pt,width=4pt]},draw=mGray,line width=.65pt,
+    shorten >=2pt,shorten <=2pt},
+  control/.style={flow,dashed},
+  adversarial/.style={flow,draw=mRed,densely dotted,line width=.9pt},
+  trustboundary/.style={draw=mGray,dashed,rounded corners=3pt,
+    fill=none,inner sep=5pt,line width=.6pt},
+  edgelabel/.style={midway,fill=white,inner sep=1pt,font=\footnotesize},
+  paneltitle/.style={font=\footnotesize\bfseries,anchor=west,inner sep=0pt}
+}
+\pgfplotsset{
+  flooraxis/.style={width=\columnwidth,height=39mm,
+    axis lines=left,axis line style={mGray},
+    tick align=outside,tick style={mGray},scaled ticks=false,
+    ymajorgrids=true,grid style={draw=mGray!17,line width=.3pt},
+    tick label style={font=\footnotesize},label style={font=\footnotesize},
+    title style={font=\footnotesize\bfseries},legend cell align=left,
+    legend style={font=\footnotesize,draw=none,fill=white,inner sep=2pt},
+    every axis plot/.append style={line width=.85pt}},
+  populationcurve/.style={draw=mGray,dashed,mark=none},
+  groupcurve/.style={draw=mBlue,solid,mark=square*,mark size=1.7pt,
+    mark options={draw=mBlue,fill=mBlue,solid}},
+  attackpoints/.style={only marks,draw=mRed,mark=triangle,mark size=2.4pt,
+    mark options={draw=mRed,fill=white,solid}},
+  allocationcurve/.style={draw=mGreen,dashdotted,mark=diamond*,mark size=2pt,
+    mark options={draw=mGreen,fill=mGreen,solid}}
+}

@@ -1,0 +1,6 @@
+source,group,pooled,floor,mse
+CelebA,---,---,---,---
+CIFAR,cat,0.0169,0.0236,---
+CIFAR,other,0.0169,0.0165,---
+ACS race,---,---,---,---
+ACS sex,---,---,---,---

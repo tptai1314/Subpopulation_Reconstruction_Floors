@@ -1,0 +1,21 @@
+{
+  "study": "fixed-privacy fixed-expected-work search",
+  "epsilon": 2,
+  "delta": 0.00001,
+  "steps": 100,
+  "rate": 0.02,
+  "ratios": [
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    1,
+    1.25,
+    1.5,
+    2,
+    3
+  ],
+  "focus_group": "lowest uniform floor",
+  "work_weights": "declared probabilities",
+  "minimum_floor_guard": true
+}

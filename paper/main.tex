@@ -1,0 +1,53 @@
+\documentclass{article}
+\usepackage[hyperfootnotes=false]{hyperref}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx}
+\usepackage{algorithm,algorithmic}
+\usepackage{tikz,pgfplots,pgfplotstable}
+\input{figures/tikz_styles}
+% Permit breaks inside long publisher identifiers while retaining the official bibliography style.
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9\do\a\do\b\do\c\do\d\do\e\do\f}
+\makeatother
+\hypersetup{pdftitle={Subpopulation Reconstruction Floors under DP},pdfauthor={},pdfsubject={Conditional reconstruction guarantees for private learning}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\placeholdertext}{Placeholder / expected trend only; replace with actual experimental results before submission.}
+\input{code/results/rq2_ready}
+\icmltitlerunning{Subpopulation Reconstruction Floors under DP}
+\begin{document}
+\twocolumn[
+\icmltitle{Subpopulation Reconstruction Floors under DP\texorpdfstring{\\}{: }When a Population Guarantee Hides a Predictable Group}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous}
+\icmlcorrespondingauthor{Anonymous}{anonymous@example.invalid}
+\icmlkeywords{differential privacy, reconstruction, conditional rate-distortion, subpopulations, DP-SGD}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/threat_model}
+\input{sections/method}
+\input{sections/theory}
+\input{sections/experiments}
+\input{sections/discussion}
+\input{sections/conclusion}
+\label{body:end}
+\input{sections/impact_statement}
+\bibliographystyle{icml2027}
+\bibliography{references_verified}
+\clearpage\appendix\onecolumn
+\input{appendix/proofs}
+\input{appendix/additional_experiments}
+\input{appendix/implementation_details}
+\input{appendix/literature_scope}
+\end{document}

@@ -1,0 +1,16 @@
+[
+  {
+    "partition": "race",
+    "maj_group": "White_RAC1",
+    "min_group": "Asian_RAC6",
+    "test1_csv": "results_step1\\acs_test1_race.csv",
+    "test2_csv": "results_step1\\acs_test2_race.csv"
+  },
+  {
+    "partition": "race_sex",
+    "maj_group": "White_M",
+    "min_group": "Asian_M",
+    "test1_csv": "results_step1\\acs_test1_race_sex.csv",
+    "test2_csv": "results_step1\\acs_test2_race_sex.csv"
+  }
+]

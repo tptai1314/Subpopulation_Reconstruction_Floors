@@ -1,0 +1,28 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=\textwidth,y=1cm]
+\path[use as bounding box] (0,-.14) rectangle (1,2.67);
+\node[honest,text width=.18\textwidth] (data) at (.12,1.28)
+  {CelebA, CIFAR, ACS\\group partitions};
+\node[theory,text width=.19\textwidth] (prior) at (.40,2.06)
+  {Held-out prior\\pooled and conditional};
+\node[defense,text width=.19\textwidth] (model) at (.40,.49)
+  {DP-SGD\\softmax regression};
+\node[theory,text width=.19\textwidth] (bound) at (.686,2.06)
+  {Certified group MSE\\and floor gap};
+\node[attack,text width=.19\textwidth] (attackrisk) at (.686,.49)
+  {Informed decoder\\per-group MSE};
+\node[infra,text width=.10\textwidth] (out) at (.925,1.28)
+  {Paired\\reports};
+\draw[flow] (data.north) |- (prior.west);
+\draw[flow] (data.south) |- (model.west);
+\draw[flow] (prior.east) -- (bound.west);
+\draw[adversarial] (model.east) -- (attackrisk.west);
+\draw[flow] (bound.east) -| (out.north);
+\draw[flow] (attackrisk.east) -| (out.south);
+\end{tikzpicture}
+\caption{\textbf{Each real-data comparison pairs a certified floor with a measured group error.}
+The prior-estimator ablation repeats the upper branch. The adaptive evaluation repeats the lower branch with the selected schedule visible to the estimator.
+Solid arrows carry analysis data and dotted arrows indicate the observer's access.}
+\label{fig:setup}
+\end{figure*}

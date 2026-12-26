@@ -1,0 +1,50 @@
+{
+  "required_core_terms": [
+    "Subpopulation Reconstruction Floors under DP",
+    "target record",
+    "group prior",
+    "informed adversary",
+    "DP-SGD",
+    "conditional rate-distortion",
+    "dataset-property leakage",
+    "decision sufficiency",
+    "group-aware sampling"
+  ],
+  "required_equations": [
+    "conditional expected record MSE",
+    "D(P_g,information budget)",
+    "one worst-record differential privacy accountant",
+    "group floor spread"
+  ],
+  "required_algorithm_names": [
+    "Group-aware floor equalisation"
+  ],
+  "required_theorem_directions": [
+    "information upper bound implies a lower bound on conditional distortion",
+    "population floor need not lower-bound each group",
+    "finite schedule search gives a feasible certificate and may fail to equalise"
+  ],
+  "required_experiment_variables": [
+    "CelebA attributes",
+    "CIFAR minority classes",
+    "ACS race",
+    "ACS sex",
+    "prior estimator",
+    "informed and adaptive adversary",
+    "sampling rates",
+    "fixed epsilon and delta",
+    "synthetic known priors"
+  ],
+  "required_baselines": [
+    "population floor",
+    "empirical attack error"
+  ],
+  "forbidden_topic_drifts": [
+    "dataset-level reconstruction task",
+    "membership inference as the endpoint",
+    "new benchmark or attack class",
+    "accuracy parity replacing distortion parity",
+    "assuming minority status implies concentration",
+    "claiming measured attacks from analytic or missing results"
+  ]
+}

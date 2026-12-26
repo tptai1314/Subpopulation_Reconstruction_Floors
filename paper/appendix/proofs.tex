@@ -1,0 +1,83 @@
+\section{Proofs and scope of the certificates}\label{app:proof}
+
+\paragraph{Notation.}
+All expectations below use the target-sampling law specified for the result. The group $G$ is a function of the complete record $Z$ and need not be recoverable from its scored projection $X$. Dimensions $d$ and $s$ respectively denote the length of the target representation and the length of the noisy update. They may differ. KL and Rényi divergences, mutual information and entropy are in nats.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Symbol & Meaning\\
+\midrule
+$B,Z,G,X$ & Background records, target record, disclosed group, bounded feature vector\\
+$Y,A$ & Released model or training transcript, reconstructed feature vector\\
+$P_g,\pi_g,w_g$ & Conditional feature law, source group mass, public design weight\\
+$V_g,\underline V_g$ & Prior MSE per coordinate, its lower endpoint\\
+$T,q_g,C,\sigma$ & Training steps, inclusion probability, clipping norm, noise multiplier\\
+$a_\alpha,k_g$ & Per-step Rényi cost at order $\alpha$, full-run group information cap\\
+$\delta,\eta$ & DP slack, source-estimation failure probability\\
+$F_g,\mathcal D_P$ & Reported group certificate, source distortion--rate function\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The add/remove comparison}
+\begin{proof}[Proof of Lemma~\ref{lem:ledger}]
+Fix a background $b$, target $z$ and a possible history of noisy updates. Use the full noisy transcript even if only its last state will be released. In the experiment with $z$ absent, the non-target contributions have the same conditional sampling rule as with $z$ present. Couple their fresh independent sampling coins for this single conditional transition. Given their sum $s_0$, translation by $s_0$ and scaling by $\sigma C$ reduce the reference law to $Q=\mathcal N(0,I_s)$. With the target present the law is
+\[
+ P=(1-q_g)Q+q_g\mathcal N(v,I_s),\qquad \|v\|\leq1/\sigma.
+\]
+Previous model values are fixed when constructing this pair. No argument requires the two unconditioned histories to have the same probability. A public deterministic optimizer applied to the normalized noisy sum is post-processing. Random optimization variables, if used, must be independent of the target conditional on released state.
+
+Orthogonal rotation makes only the first coordinate informative. If $\|v\|<1/\sigma$, a contraction and independent Gaussian noise give this pair by post-processing the pair at shift $1/\sigma$. For the maximal shift, the likelihood ratio with respect to $Q$ is $1-q_g+q_g\exp(v^\top y-\|v\|^2/2)$. The binomial expansion of its integer $\alpha$-th moment gives \eqref{eq:moment}. For the reverse divergence, the sampled Gaussian theorem bounds both directions by this forward-moment expression \citep[Theorem~4 and Corollary~7]{mironovsgm}. Equivalently, condition on the other-row coins as ancillary data common to the neighboring experiments, apply the bound uniformly to each conditional kernel, then discard these coins. Conditioning in this proof does not make the \emph{target} sampling indicator public.
+
+Composition along the $T$ adaptive transitions multiplies conditional likelihood-ratio moment bounds and thus adds their logarithms. Since $J(J-1)$ is nondecreasing in $J$, the binomial moment is nondecreasing in $q$. Taking the worst add/remove neighbor gives $T a_\alpha(\max_g q_g,\sigma)$. The standard conversion from order-$\alpha$ Rényi DP to approximate DP gives \eqref{eq:eps} \citep{mironov}. This comparison permits adjacent datasets with arbitrary target group. Replacing a row by one from a different group entails a different adjacency rule. We make no replacement-DP claim at the same parameters.
+
+Now consider forward KL to the target-absent path law $Q_b$. Monotonicity of Rényi divergence bounds each step's KL by $a_2$. Convexity of KL in its first argument also gives $D_{\rm KL}(P\|Q)\leq q_g\|v\|^2/2$. Both statements survive averaging over the background coins by data processing. The chain rule for KL, with equal initialization laws, bounds $D_{\rm KL}(P_{Y\mid z,b}\|Q_b)$ by $k_g$. The argument applies to a transcript, a final-model release, or its measurable post-processing.
+
+For any $b$ and $g$, average this inequality over $Z$ conditional on $(b,g)$. Adding and subtracting $\log p(Y\mid b,g)$ in the log likelihood ratio gives
+\[
+ \mathbb E_{Z\mid b,g}D_{\rm KL}(P_{Y\mid Z,b}\|Q_b)
+ =
+ I(Z;Y\mid B=b,G=g)+D_{\rm KL}(P_{Y\mid b,g}\|Q_b).
+\]
+Finite Gaussian moments make the divergences finite. For post-processed releases the same identity uses Radon--Nikodym derivatives with respect to the reference law. Drop the nonnegative second term and average over $B$. Independence in Assumption~\ref{ass:source} gives $I(Z;B\mid G=g)=0$. Applying data processing to the projection $x(Z)$ yields the asserted information bound. For the pooled adversary average the fixed-record comparison over all $Z$, with bound $\sum_g\pi_g k_g\leq\max_g k_g$, before dropping the corresponding reference divergence. This also shows that a tighter pooled budget is available if the true group weights are known. We use the maximum throughout the benchmark comparison.
+\end{proof}
+
+\subsection{From an information cap to squared error}
+\begin{proof}[Proof of Theorem~\ref{thm:floor}]
+Fix a group with positive probability. Conditional independence of the decoder coins implies the Markov chain $X\to(Y,B)\to A$ in this conditional space. Data processing and Lemma~\ref{lem:ledger} give $I(X;A\mid G=g)\leq k_g$. The joint law of $X,A$ has first marginal $P_g$ and its conditional reconstruction kernel belongs to the feasible set of \eqref{eq:rd}. Taking the infimum can only decrease distortion. The same argument with the pooled information bound gives the population-only baseline. Multiplying the group inequalities by $\pi_g$ and summing gives the group-informed mixed bound. No exchange of infimum and conditioning is required.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:moment}, bounded features]
+Work under $P_g$ and let $A$ be any reconstruction with information at most $k_g$. The conditional mean $m(A)=\mathbb E[X\mid A]$ minimizes posterior squared error. Orthogonality of its residual gives
+\[
+  \mathbb E\ell(X,A)\geq V_g-\mathbb E\|m(A)-\mu_g\|^2/d.
+\]
+For a fixed output, each coordinate is a measurable function with range in $[0,1]$. Integrating the differences between its posterior and prior tail probabilities bounds its mean shift by the total variation distance $t$ between those laws. Thus $\|m(A)-\mu_g\|^2/d\leq t^2$. For completeness, project the two laws onto a measurable event whose probability gap approaches $t$. Binary KL with second argument $v$ has second derivative $1/(u(1-u))\geq4$ in its first argument $u$, and value and slope zero at $v$. Taylor's inequality and data processing therefore give $D_{\rm KL}\geq2t^2$ (using limits at endpoints). Averaging posterior KL gives $I(X;A)$. Combining and clipping the result below at zero proves \eqref{eq:momentfloor}. At zero information, the constant reconstruction $\mu_g$ attains the converse.
+\end{proof}
+
+\begin{proof}[Proof of the binary formula]
+For any observation $A$, write $p_A=\Pr(X=1\mid A)$ and $v_A=p_A(1-p_A)$. Any reconstruction using that observation has MSE at least $\mathbb E v_A$. Define $b(v)=h((1-\sqrt{1-4v})/2)$ for $0\leq v\leq1/4$. This function is increasing and concave. Indeed the power series
+\[
+ b(v)=\log2-\sum_{j=1}^\infty (1-4v)^j/[2j(2j-1)]
+\]
+follows by integrating the logarithmic series for the derivative of binary entropy; continuity gives both endpoints. Each subtracted power is convex and nonincreasing on this interval. Hence $h(p)-k\leq H(X\mid A)=\mathbb E b(v_A)\leq b(\mathbb E v_A)$. Inverting the monotone function and using the trivial zero bound yields $u(1-u)$.
+
+As $u\leq\min(p,1-p)$, choose a posterior mean $M$ taking values $u$ and $1-u$ with $\mathbb E M=p$. Conditional on $M$, draw $X\sim\mathrm{Bernoulli}(M)$. This constructs a joint distribution with the specified prior, and hence a channel from $X$ to $M$. Its squared error is $u(1-u)$ and its mutual information is $h(p)-h(u)\leq k$. For $u=1/2$ use the constant $M=1/2$. The construction also covers a deterministic source by choosing $M=p$. It establishes the infimum for the source problem, without asserting achievability under the training algorithm.
+\end{proof}
+
+\subsection{Reference uncertainty and schedule selection}
+\begin{proof}[Proof of the confidence bound]
+For independent identically distributed draws $X,X'$ in a group, expand the squared norm to obtain $\mathbb E\ell(X,X')/2=V_g$. Each pair statistic is in $[0,1/2]$. The upper tail of its $m$-pair sample mean above $V_g$ is bounded by $\exp(-8mt^2)$ by Hoeffding's inequality. Setting $t=\sqrt{\log(H/\eta)/(8m)}$ and taking a union bound across $H$ estimates proves the claim. Clipping at zero is valid since variances are nonnegative. Conditional on group counts, ordering a group by a value-independent sampling order preserves the independent-draw premise. Sorting by feature value before pairing would change the estimator.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:witness}]
+An informed decoder may choose the constant $\mu_g$ because it knows $P_g$ and receives $G=g$. Its risk equals $V_g$ by definition. Taking the infimum over all admissible decoders gives $L_g^*\leq V_g\leq\overline V_g$ and subtraction gives the result. The proof does not use the construction of the number being subtracted from; its interpretation as overstatement requires a valid baseline in the stated comparison experiment. For the finite-sample test, apply the lower- and upper-tail Hoeffding bounds to the same pair statistic with each tail charged to the family size. For the all-pairs alternative use the bounded-differences tails in Appendix~\ref{app:ablation}. Taking a union bound over two estimators, two endpoints and $|\mathcal G|+1$ sources gives $H=4(|\mathcal G|+1)$. The population floor is then lower bounded and each $V_g$ upper bounded on the same event.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:search}]
+Let $\mathcal S$ contain the candidates that have the required expected work and satisfy the accountant. Let $m(s)=\min_g F_g(s)$ and $s_{\rm gap}(s)=\max_g F_g(s)-m(s)$. The retained set is $\{s\in\mathcal S:m(s)\geq m(s_{\rm unif})\}$ and contains $s_{\rm unif}$ by hypothesis. A finite nonempty set admits a minimizer of $s_{\rm gap}$, including after applying the fixed tie order. Its value cannot exceed $s_{\rm gap}(s_{\rm unif})$. Sublevel membership gives the claim for tolerance $\tau$. This reasoning does not order actual risks using differences of two lower bounds. Statistical validity for a selected schedule follows on the same simultaneous source event, since the mechanism bound is deterministic conditional on public design inputs.
+\end{proof}
+
+Figure~\ref{fig:dependencies} distinguishes the assumptions on the source from those needed for the DP-SGD ledger.
+\input{figures/fig_theory_dependencies}

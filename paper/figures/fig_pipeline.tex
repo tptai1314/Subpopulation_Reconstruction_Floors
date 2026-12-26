@@ -1,0 +1,27 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=\textwidth,y=1cm]
+\path[use as bounding box] (0,-.39) rectangle (1,1.79);
+\node[theory,text width=.17\textwidth] (condition) at (.115,.78)
+  {\textbf{1}\quad Condition\\on group};
+\node[honest,text width=.17\textwidth] (certify) at (.372,.78)
+  {\textbf{2}\quad Compute\\group floors};
+\node[attack,text width=.17\textwidth] (evaluate) at (.628,.78)
+  {\textbf{3}\quad Evaluate\\reconstruction};
+\node[defense,text width=.17\textwidth] (allocate) at (.885,.78)
+  {\textbf{4}\quad Search\\sampling rates};
+\draw[flow] (condition.east) -- node[edgelabel,above] {$P_g$} (certify.west);
+\draw[flow] (certify.east) -- node[edgelabel,above] {$F_g$} (evaluate.west);
+\draw[control] (evaluate.east) -- node[edgelabel,above] {audit} (allocate.west);
+\draw[flow] (certify.south) -- (.372,.04) -- node[edgelabel] {prior and leakage inputs} (.885,.04) -- (allocate.south);
+\coordinate (lowerlane) at (.64,-.12);
+\node[trustboundary,fit=(condition)(certify)(evaluate)(allocate)(lowerlane),
+  inner xsep=3pt,inner ysep=3pt] (perimeter) {};
+\node[anchor=south west,fill=white,inner sep=1pt,font=\footnotesize] at (perimeter.north west)
+  {Controlled evaluation environment};
+\end{tikzpicture}
+\caption{\textbf{The same conditional prior enters the certificate and the sampling-rate search.}
+Solid edges carry analytical inputs. The dashed edge marks the empirical check on the certificate.
+The allocation search scores candidate schedules from the prior and the privacy ledger.}
+\label{fig:pipeline}
+\end{figure*}

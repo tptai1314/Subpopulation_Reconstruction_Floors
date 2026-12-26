@@ -1,0 +1,32 @@
+# Mathematics-to-code audit
+
+Every check below is run by `python -m subpopulation_reconstruction_f.cli theory-check` (results in `outputs/theory_checks/`) and by `tests/test_theory_checks.py`. All 14 checks passed on the development machine.
+
+Neighbouring relation: add/remove one record; privacy unit: one record; central model. Accountant: integer Rényi orders 2..32 with the classical conversion e = min_alpha {T a_alpha + log(1/delta)/(alpha-1)}, cross-checked against Google `dp_accounting` 0.7.0 (identical composed RDP curves to <1e-6 relative error; `dp_accounting` uses a tighter RDP-to-DP conversion, so its epsilon is smaller and ours is conservative). Every run record stores epsilon, delta, sampling rates, noise multiplier and steps.
+
+| Paper location | Object | Implementation interpretation | Edge cases | Internally consistent? | Algorithm vs definition | Correction needed | Check |
+|---|---|---|---|---|---|---|---|
+| Def. 3.2, Eq. (rd) | D_P(k), per-coordinate MSE | `mse` averages over coordinates; D evaluated exactly for Bernoulli, lower-bounded by the moment certificate in general | d=0 rejected; outputs clipped to [0,1] | Yes | n/a | None | `cor54_*` |
+| Eq. (variance) | Pooled prior risk decomposition | `pooled_prior_risk` returns (V_pool, within, between) | weights must sum to 1 | Yes | n/a | None | `eq_variance_decomposition` |
+| Eq. (moment) | a_alpha(q, sigma) | log-sum-exp over the binomial expansion | q=0 -> 0; q=1 -> alpha/(2 sigma^2) | Yes (matches quadrature of D_alpha to 1e-6) | n/a | None | `lemma52_renyi_moment`, `lemma52_dp_accounting` |
+| Eq. (k), Lemma 5.2 | k_g = T min{a_2, q_g/(2 sigma^2)} | `leakage_cap` | q=0 -> 0 | Yes: one-step KL (quadrature) <= cap; I(X;Y) <= cap for the scalar release | n/a | None | `lemma52_kl_cap`, `lemma52_information` |
+| Eq. (eps), Lemma 5.2 | e(max_g q_g) | `epsilon`; `calibrate` returns the upper end of a bisection bracket so the budget always holds | eps below log(1/delta)/31 rejected (order grid too small) | Yes | Algorithm 1 line 3 uses the largest rate | None | `lemma52_dp_accounting`, `lemma52_monotone_q` |
+| Assumption 5.1 | Mechanism | `train_softmax_dpsgd`: per-row Bernoulli(q_g) inclusion each step, Frobenius clipping of (x,1) x (p - e_y), N(0, sigma^2 C^2) noise on the sum even with no rows, divide by public B, step lr | empty batches; rates 0 or 1 | Yes | n/a | None | `test_noise_law_matches_paper` (KS test), `test_clipping_bounds_each_contribution`, `test_poisson_inclusion_rate` |
+| Theorem 5.3, Eq. (floor) | L_g(A) >= D_{P_g}(k_g) | Group floors use each group's own cap; pooled baseline uses max_g k_g | groups with zero reference rows excluded and listed | Yes: Bayes risk of one-step release >= binary floor (quadrature, 12 settings) and Monte Carlo within 4 SE; random channels never beat D_P(I) | n/a | None | `theorem53_*`, `cor54_random_kernels` |
+| Cor. 5.4, Eq. (momentfloor) | F_g = [V_lower - k_g/2]_+; binary u(1-u) | `moment_floor`; `binary_floor` by bisection on h(u) = [h(p)-k]_+ | k=0 gives V; k >= h(p) gives 0 | Yes: two-point channel attains the formula with I <= k; F <= D everywhere | n/a | None | `cor54_attaining_channel`, `cor54_zero_and_ordering` |
+| Eq. (pair) | Disjoint-pair lower endpoint | `Moments.paired`: m = floor(n/2) consecutive pairs; margin sqrt(log(H/eta)/(8m)) | n < 2 rejected; requires value-independent record order | Yes; coverage simulated >= 1 - eta/H | n/a | None | `eq_pair_estimators` |
+| App. B | All-pairs lower endpoint | `Moments.allpairs`: Welford sum / (n-1); margin sqrt(log(H/eta)/(2n)) | n < 2 rejected | Yes; identity with mean over pairs verified exactly | n/a | None | `eq_pair_estimators` |
+| Sec. 5.3 | Upper endpoint for the witness | value + margin, capped at 1/4 | catalog margin 0 | Yes | n/a | None | `test_floor_pipeline_catalog_hand_case` |
+| Prop. 5.5 | Witness F_pool - Vbar_g | `witness_lower_bound`; threshold 2(V_pool - V_g) | sign flips at the threshold | Yes; prior-mean decoder attains V_g (Monte Carlo) | n/a | None | `prop55_witness` |
+| Prop. 5.5 proof | H = 4(|G|+1) | `witness_family_size` used by the benchmark pipeline | ablation uses H = 6 (lower endpoints only, two groups + pooled, two estimators) | Yes; the two families are documented as different in the draft | n/a | None | `test_margins_formulas` |
+| Algorithm 1, Prop. 5.6 | Finite-menu equalisation | `group_aware_floor_equalisation`; menu must contain ratio 1; infeasible rates (>1) skipped and logged | ties: smaller spread, larger minimum, then |r-1| | Yes: on 12 random menus the selected design keeps eps <= eps*, expected work exactly qbar, minimum >= uniform, spread <= uniform | Matches the algorithm block | None | `prop56_equalisation` |
+| Sec. 4 (rate menu) | q_focus = r q_rest, sum w_g q_g = qbar | `design_rates`; focus = group with lowest uniform lower endpoint | larger partitions: one focus group, common rest | Yes | Draft Table 5 caption defines the ratio as focus/other; matches | None | `test_design_rates_preserve_expected_work` |
+
+## Points that need author confirmation (not contradictions)
+1. Benchmark informed decoder is unspecified (Sec. 4 step 3, Sec. 6.3). Implemented: shadow-model Gaussian posterior over candidates drawn from P_g, plus an adaptive menu (temperatures, shrinkage toward mu_g, prior mean) selected on separate calibration trials. Theorem 5.3 holds for any decoder, so this choice affects slack, not validity.
+2. Whether the informed adversary knows the target's label (scored coordinates exclude it). Default: known; configurable via `threat_model.knowledge.target_label`.
+3. A pooled floor that uses sum_g pi_g k_g instead of max_g k_g is valid when weights are known (proof of Lemma 5.2); the draft and code use the maximum.
+
+## Scaffold-vs-draft conflicts resolved conservatively
+* `paper/code/evaluate.py` aborts unless every codebook group has floors; the draft (Sec. 6.1) reports missing groups as unevaluable. The implementation excludes missing groups from the search, records them in `<ds>_unevaluable_groups.json` and in `decoder_selection.json`, and gives them the common non-focus rate so every row has a predetermined inclusion probability (Assumption 5.1). Marked `paper_inconsistency_detected` in the traceability file.
+* Reference rows in the scaffold had no labels, but RQ2 inserts a reference target into training, which needs its label. The reference CSV now stores `y`; floors ignore it.

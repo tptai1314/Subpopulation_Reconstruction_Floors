@@ -1,0 +1,32 @@
+# Raw datasets (large / restricted redistribution)
+data/
+psam_p06.csv
+*.zip
+
+# Python cache & virtual environments
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Third-party reference papers, screenshots & local backups
+Reference_Papers/
+paper/reference_figures/
+paper/figure_previews/
+paper/_backup/
+
+# Keep all local PDFs ignored except the latest Step 1 report PDF
+*.pdf
+!M10_Step1_ACS2024_Report.pdf
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz

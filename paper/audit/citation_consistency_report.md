@@ -1,0 +1,9 @@
+# Citation consistency
+
+A source scan of the assembled main file, section files, appendices and figures found 46 distinct cited keys. The bibliography contains 46 distinct records, and the claim map has 46 rows with the same keys. There are zero missing cited keys, uncited entries or unmapped bibliography records. The BibTeX build resolved the author–year labels.
+
+The claim map distinguishes 20 full-text checks and 26 abstract-level checks. Abstract-only sources are restricted to the comparison supported by the abstract. The mechanism proof uses the exact full-text statement for the two directions of the sampled Gaussian divergence and its integer-order expansion. The rate–distortion optimization is stated directly. Its application to a group is proved in the manuscript. The bibliographic record for #33028 is the named public preprint, while the style report describes the supplied anonymous revision. #23220 and #30670 retain anonymous OpenReview citations.
+
+The substantive clusters are single-record reconstruction and side information, privacy accounting and sampling, prior estimation, and group-specific privacy or utility. The three data families and one auxiliary quality metric are the main supporting context. At least 28 of the 46 records directly treat reconstruction, leakage/inference, private training, privacy budgets/accounting or group differences under privacy; this exceeds the 60% target. The claim map documents the use of each record, including narrower comparative claims in the appendix.
+
+Six candidate records or versions were excluded. No unresolved citation marker appears in the manuscript. Time-limited verification, anti-automation restrictions at some indexes, anonymous records, and future publication metadata remain in the separate search log and citation TODO. Independent author checking is pending.

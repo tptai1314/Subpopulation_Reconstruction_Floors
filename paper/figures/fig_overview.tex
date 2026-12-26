@@ -1,0 +1,50 @@
+% Synthetic known-prior control: code/results/overview.csv.
+\begin{figure*}[t]
+\centering
+\pgfplotstableread[col sep=comma]{code/results/overview.csv}\overviewdata
+\pgfplotstablegetelem{0}{population}\of\overviewdata
+\edef\pooledvalue{\pgfplotsretval}
+\pgfplotsset{overview axis/.style={flooraxis,width=\linewidth,height=41mm,
+  xmin=.55,xmax=2.45,ymin=0,ymax=.285,ytick={0,.1,.2,.25},
+  xtick={1,2},xticklabels={Minority,Majority},
+  legend style={at={(.5,-.22)},anchor=north,legend columns=2,
+    /tikz/every even column/.append style={column sep=3pt},
+    font=\footnotesize,draw=none,inner sep=0pt}}}
+\begin{minipage}[t]{.485\textwidth}
+\centering
+{\footnotesize\bfseries (a) Pooled and conditional floors\par}
+\smallskip
+\begin{tikzpicture}
+\begin{axis}[overview axis,ylabel={Expected MSE}]
+\addplot+[ybar,area legend,bar width=13pt,draw=mBlue,fill=mBlue!19,mark=none]
+  table[x=x,y=groupfloor]{\overviewdata};
+\addlegendentry{Group floor}
+\addplot+[draw=mRed,dashed,mark=none,domain=.55:2.45,samples=2]
+  {\pooledvalue};
+\addlegendentry{Pooled floor}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\textwidth}
+\centering
+{\footnotesize\bfseries (b) Known-prior reconstruction\par}
+\smallskip
+\begin{tikzpicture}
+\begin{axis}[overview axis,ylabel={MSE}]
+\addplot+[only marks,mark=square*,mark size=2pt,draw=mBlue,fill=mBlue]
+  table[x expr=\thisrow{x}-.075,y=groupfloor]{\overviewdata};
+\addlegendentry{Floor}
+\addplot+[only marks,mark=triangle,mark size=3pt,draw=mGreen,
+  error bars/.cd,y dir=both,y explicit,error bar style={draw=mGreen}]
+  table[x expr=\thisrow{x}+.075,y=attack,y error=sd]{\overviewdata};
+\addlegendentry{Decoder MSE}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{\textbf{Knowing the group changes reconstruction error even for a constant release.}
+The synthetic minority and majority have Bernoulli parameters 0.01 and 0.50 and population weights 0.10 and 0.90.
+With squared loss, the zero-information floor is the variance under the observer's prior.
+Panel (b) compares the conditional floor with the sampled error of the group-mean decoder.
+Whiskers show one standard deviation across three seeds and can be smaller than the marker.}
+\label{fig:overview}
+\end{figure*}

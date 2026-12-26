@@ -1,0 +1,28 @@
+\section{Method}\label{sec:method}
+\paragraph{1. Condition the source and the channel.}
+Fix a target group before applying the information bound. The source side of the analysis then uses $P_g$. The mechanism side compares training with the target present to training with that target absent, with the same background, initialization law and update rule. The latter must be well-defined without the target. This comparison makes it possible to account for an inclusion probability that depends on the target's group.
+
+\paragraph{2. Estimate floors in a common unit.}
+Use separate CelebA attribute, CIFAR class and ACS demographic partitions. For each, report the pooled-source floor, the weighted group-informed floor and each group floor. Estimate the conditional source from public reference data independent of the private release. For a declared finite benchmark prior its variance can be computed directly. For a population interpretation use a lower confidence bound on the variance (\S\ref{sec:theory}). The same scaling, confidence level, inclusion schedule and scored feature set apply to both sides of every comparison.
+
+\paragraph{3. Evaluate informed reconstruction.}
+Measure error against the group floor for the same release, side information and distortion. The evaluation follows the informed-adversary setting of \citet{balle}. A decoder selected using public calibration data provides an adaptive comparison. Aggregate paired losses by seed and group. A lower bound concerns expected error across targets and release randomness. It need not lie below every realized error, and a large difference between mean error and the floor does not identify its cause.
+
+\paragraph{4. Choose group-aware sampling rates.}
+Fix an overall privacy ceiling $(\varepsilon_*,\delta)$, public work weights $w_g>0$ summing to one, an expected inclusion rate $\bar q$, and a finite menu of candidate rate vectors. Keep $\sum_g w_g q_g=\bar q$ across candidates. For each vector recalibrate the noise multiplier $\sigma$ to the same reported $\varepsilon_*$ under one accountant. Then compare the group floors. The menu includes uniform sampling so there is always a feasible reference if the accountant can meet the budget. Figure~\ref{fig:pipeline} traces all four stages.
+\input{figures/fig_pipeline}
+
+\begin{algorithm}[t]
+\caption{Group-aware floor equalisation}\label{alg:search}
+\begin{algorithmic}[1]
+\REQUIRE Public priors or bounds, work weights, finite rate menu, $\bar q,\varepsilon_*,\delta,T$
+\STATE Evaluate the uniform design and store its minimum floor $m_0$ and spread $s_0$.
+\FOR{each rate vector with the specified expected work}
+\STATE Calibrate noise using the largest inclusion rate and the common privacy accountant.
+\STATE Compute $F_g$ from the conditional source and the group leakage cap for every $g$.
+\STATE Retain the design if $\min_g F_g\geq m_0$.
+\ENDFOR
+\STATE Return a retained design of smallest spread, breaking ties by largest minimum, then a fixed order.
+\end{algorithmic}
+\end{algorithm}
+For two groups the menu can use a ratio $r=q_1/q_2$. Then $q_2=\bar q/(w_1r+w_2)$ and $q_1=rq_2$. For larger partitions we use the same construction with one designated group and a common rate for the rest. The restriction trades resolution for a small search. A narrower spread can coexist with a reduction in a previously high floor. We therefore report the minimum, the spread, both sampling rates, noise, and validation utility separately.

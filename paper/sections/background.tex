@@ -1,0 +1,18 @@
+\paragraph{Benchmark design.}
+One empirical question is whether within-group predictability varies for reasons other than the number of available reference records. We therefore fix the scored representation before looking at counts and use two kinds of partitions. The image benchmarks change a categorical attribute or the frequency of one class. ACS keeps the same three numerical coordinates while changing only the demographic partition. Within each task we use the same encoded target and the same MSE for the pooled certificate, group certificate and decoder. An error on a coarse grayscale image measures the reconstruction of that representation; a claim about the original face would require evaluating the original resolution.
+
+\begin{table}[t]
+\centering\caption{\textbf{The three domains keep the grouping variable separate from the scored coordinates.} ACS race and sex are two analyses of the same source. Each image is scored in the same 64-dimensional space within its dataset.}
+\label{tab:design}
+\begin{tabular}{l l l}
+\toprule
+Source & Public group & Predicted label\\
+\midrule
+CelebA & Smiling & Eyeglasses\\
+CIFAR-10 & Cat / other & Image class\\
+ACS & Race code & Employment\\
+ACS & Sex code & Employment\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:design} specifies the prediction labels for the small DP-SGD models. We split CelebA by identity and ACS by household before separating public reference and validation records from the training background. CIFAR uses the original training batches for the background. The public test partition is split into disjoint subsets for source estimation and utility evaluation. Appendix~\ref{app:implementation} gives the data terms, filtering, encoding and sampling interpretation. We report group counts after all exclusions, including a missing group as unevaluable. A rare-group lower endpoint clipped to zero remains a valid outcome of the protocol.

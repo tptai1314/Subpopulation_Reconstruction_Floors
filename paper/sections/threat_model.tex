@@ -1,0 +1,26 @@
+\section{Preliminaries and Problem Setup}\label{sec:setup}
+A training algorithm releases a transcript $Y$ computed from background records $B$ and one target record $Z$. A transcript may contain the final parameters or the whole sequence of noisy updates. Let $G=g(Z)$ take values in a finite partition $\mathcal G$ with positive probabilities $\pi_g$. The target's numerical features are $X=x(Z)\in[0,1]^d$. A fixed map $x$ specifies the harm being measured. The label and any group fields supplied to the adversary are excluded from the scored coordinates. In images we retain pixel units after dividing intensities by 255. In tabular data the public encoding defines the unit of error. Comparisons use one encoding and dimension within a dataset.
+
+\begin{assumption}[Target and release]\label{ass:source}
+The pair $(G,Z)$ is independent of $B$. Initialization and mechanism coins are independent of the records. Conditional on the observed $(Y,B,G)$, the decoder's additional coins are independent of $Z$. The conditional law $P_g=\mathcal L(X\mid G=g)$ is known to the adversary.
+\end{assumption}
+
+Independence refers to the sampling experiment. For example, drawing one public reference target independently of a fixed background meets it. Putting a second photograph of that same person in the background generally changes the model. Data-dependent preprocessing shared across rows can also violate it. The adversary knows the training rule, public hyperparameters and model architecture. It sees no sampling indicators, random seeds used for privacy, or realized minibatch counts. Appendix~\ref{app:implementation} and Figure~\ref{fig:threat} specify the release boundary.
+
+\begin{definition}[Risk and source function]\label{def:risk}
+Write $\ell(x,a)=\|x-a\|_2^2/d$ for mean squared error (MSE) and let $A$ be a randomized reconstruction in $[0,1]^d$. For group $g$, define $L_g(A)=\mathbb E[\ell(X,A)\mid G=g]$. For a source law $P$ and an information allowance $k\geq0$ in nats, define its distortion--rate function
+\begin{equation}
+ \mathcal D_P(k)=\inf_{K:\ I_P(X;A)\leq k}\mathbb E_{P K}\ell(X,A).
+ \label{eq:rd}
+\end{equation}
+Here $K(da\mid x)$ ranges over stochastic reconstruction kernels. This is the generalized inverse form of the rate--distortion trade-off \citep{cover}. Clipping each output coordinate to the unit interval can only decrease squared error.
+\end{definition}
+
+\paragraph{Which average?}
+The population-only decoder knows $P=\sum_g\pi_gP_g$ and sees $(Y,B)$. The group-informed decoder also sees $G$. Averaging the latter's groupwise guarantees yields $\sum_g\pi_g F_g$. Applying a pooled-source bound to the former gives a different object. The distinction matters even for a constant model. Writing $\mu_g=\mathbb E[X\mid G=g]$, $\mu=\mathbb E X$ and $V_g=\mathbb E[\ell(X,\mu_g)\mid G=g]$, the pooled prior risk is
+\begin{equation}
+ V_{\mathrm{pool}}=\sum_g\pi_g V_g+
+             \sum_g\pi_g\|\mu_g-\mu\|^2/d .
+ \label{eq:variance}
+\end{equation}
+The second term is error removed by learning the group before observing a model. Even the first term, which compares attackers with the same side information, can exceed the risk for one group.

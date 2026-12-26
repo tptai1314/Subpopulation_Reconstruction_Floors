@@ -1,0 +1,59 @@
+\section{Theoretical Analysis}\label{sec:theory}
+\begin{assumption}[Mechanism]\label{ass:mech}
+At each of $T$ steps, conditionally on the previous released state, each row is sampled independently with its predetermined probability $q_g$. Each selected row contributes a vector of norm at most $C>0$, computed from that row and the state. Independent Gaussian noise of covariance $\sigma^2 C^2 I$ is added to the sum. Normalization uses a public constant. Only post-processing of these noisy sums and independent initialization is released. Rates, noise and the schedule are fixed using public inputs.
+\end{assumption}
+
+For integer $\alpha\geq2$, let $a_\alpha(q,\sigma)$ denote the sampled Gaussian Rényi charge. Writing $J\sim\mathrm{Binomial}(\alpha,q)$ gives a compact form \citep{mironovsgm}
+\begin{equation}
+ a_\alpha(q,\sigma)=\frac{\log\mathbb E\exp\{J(J-1)/(2\sigma^2)\}}{\alpha-1}.
+ \label{eq:moment}
+\end{equation}
+The terms use natural logs. We use orders $\mathcal A=\{2,\ldots,32\}$ for the reported numerical accountant.
+
+\begin{lemma}[A common release and group-specific information caps]\label{lem:ledger}
+Under Assumptions~\ref{ass:source}--\ref{ass:mech}, set
+\begin{align}
+ k_g&=T\min\{a_2(q_g,\sigma),q_g/(2\sigma^2)\},
+ \label{eq:k}\\
+ e(q)&=\min_{\alpha\in\mathcal A}\left\{T a_\alpha(q,\sigma)
+             +\frac{\log(1/\delta)}{\alpha-1}\right\}. \label{eq:eps}
+\end{align}
+For $0<\delta<1$, the release is $(e(\max_g q_g),\delta)$-DP under addition or removal of one record. For every positive-mass group, $I(X;Y,B\mid G=g)\leq k_g$.
+\end{lemma}
+\emph{Proof sketch.} At fixed history and fixed non-target sampled sum the target contributes a Bernoulli mixture of an unshifted and a shifted Gaussian. Its shift has standardized length at most $1/\sigma$. The two-direction sampled Gaussian bound applies to each neighboring pair. For the information claim only the forward divergence to the absent-target channel is needed. The KL chain rule sums its one-step costs. Averaging over target values subtracts a nonnegative KL term from this sum (Appendix~\ref{app:proof}). The charge for group $g$ thus uses its own sampling rate without a factor $1/\pi_g$.
+
+\begin{theorem}[Conditional distortion floor]\label{thm:floor}
+Under the two assumptions, every informed decoder obeys
+\begin{equation}
+ L_g(A)\ \geq\ \mathcal D_{P_g}(k_g)
+ \qquad (g\in\mathcal G).
+ \label{eq:floor}
+\end{equation}
+For a pooled adversary without the group label, $\mathcal D_P(\max_g k_g)$ is a valid baseline. For an informed adversary the mixed risk is at least $\sum_g\pi_g\mathcal D_{P_g}(k_g)$.
+\end{theorem}
+\emph{Proof sketch.} In the probability space conditional on $G=g$, information processing bounds $I(X;A)$ by Lemma~\ref{lem:ledger}. The decoder therefore induces a feasible kernel in \eqref{eq:rd}. For the pooled source, average the fixed-record divergence before applying the same argument. This is the conditional application of the source/channel decomposition of \citet{bourne}. A direct use of $I(X;Y\mid G)$ in every group would bound an average and could miss concentration of leakage in a single stratum.
+
+\begin{corollary}[Computable moment certificate]\label{cor:moment}
+If $\underline V_g\leq V_g$, one may report
+\begin{equation}
+ F_g=[\underline V_g-k_g/2]_+ \ \leq\ \mathcal D_{P_g}(k_g).
+ \label{eq:momentfloor}
+\end{equation}
+In particular $\mathcal D_{P_g}(0)=V_g$. For a binary scalar source of mean $p$, a stronger evaluation is explicit. Write $h$ for binary entropy in nats and let $u\in[0,1/2]$ solve $h(u)=[h(p)-k]_+$. Then $\mathcal D_P(k)=u(1-u)$ for squared error and real-valued reconstruction.
+\end{corollary}
+\emph{Proof sketch.} The reduction in squared error from observing the release is a posterior mean shift. Each coordinate shift is bounded by total variation, whose square is at most half the posterior-to-prior KL divergence. For the binary formula, conditional entropy is a concave function of the posterior Bernoulli variance. A two-point posterior attains the resulting converse in the source optimization. Its attaining channel need not be a DP-SGD release.
+
+\paragraph{Finite reference samples.}
+For $m$ independent pairs from $P_g$, the mean $U_g$ of $\ell(X,X')/2$ is unbiased for $V_g$. With $H$ simultaneous source/estimator entries and failure probability $\eta$, take
+\begin{equation}
+ \underline V_g=\left[U_g-\sqrt{\log(H/\eta)/(8m)}\right]_+ .
+ \label{eq:pair}
+\end{equation}
+This is a one-sided Hoeffding bound for variables in $[0,1/2]$ \citep{hoeffding}. It remains valid after searching schedules on the same estimates because the event constrains the source alone. Small groups can yield a zero certificate. Reporting the group size and the uncertainty deduction distinguishes that outcome from a genuinely concentrated prior.
+
+\input{sections/gap_study}
+\subsection{Feasibility of floor equalisation}
+\begin{proposition}[What equalisation guarantees]\label{prop:search}
+If the finite menu contains a feasible uniform design and every candidate uses \eqref{eq:eps}, Algorithm~\ref{alg:search} returns a design with the same accounting ceiling and expected work, a minimum reported floor at least the uniform minimum, and a spread at most the uniform spread. A requested tolerance $\tau\geq0$ is attained in the retained menu exactly when its smallest spread is at most $\tau$.
+\end{proposition}
+\emph{Proof sketch.} The uniform candidate survives the minimum-floor constraint. Comparing the selected spread with its spread proves the claim. An infeasible menu says nothing about unsearched policies. The conclusion concerns reported lower bounds. The realized risk ordering and validation accuracy can change independently.

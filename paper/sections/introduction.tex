@@ -1,0 +1,15 @@
+\section{Introduction}\label{sec:intro}
+Suppose that a training procedure publishes the same model for every dataset. There is no leakage from the model. Yet a population-level calculation can say that reconstructing a binary feature costs at least $0.248$ in mean squared error while an observer who knows a target's group incurs only $0.010$. Both numbers can be correct for the same release. The difference lies in what the observer knew before training. Figure~\ref{fig:overview} gives a two-group example in which the risk is attainable.
+\input{figures/fig_overview}
+
+A pre-training reconstruction certificate turns a privacy analysis into a statement in units of harm. For DP-SGD, \citet{bourne} separate the information carried by the training trajectory from uncertainty in the population source. Their result applies in expectation under the specified prior. It makes the choice of prior consequential. A user of the certificate who reads one population number as a guarantee for every individual can draw a conclusion the mathematics does not support.
+
+Other privacy results sharpen the distinction between a release and what an observer can infer from it. Task conditions can expose properties of a dataset \citep{conditions}. Decision sufficiency imposes a boundary on which releases can be safest for all downstream inferences in a different, finite representation model \citep{universal}. Here the object of inference is a single target record. The informed adversary knows all other records and the target's group prior. We ask how an assessment changes when that information is taken literally.
+
+We study \emph{subpopulation reconstruction floors under DP} for one release shared by all groups. A floor measures the difficulty of guessing the target after observing the release. A group with predictable records can have a low floor even when training reveals little. Conversely, a rare group can have a more diffuse prior than the majority. We therefore report both prior-only risk and the amount an information bound permits training to remove.
+
+\begin{itemize}
+\item \textbf{Conditional floors.} We specialize the rate--distortion converse to a known group and justify the mechanism-side substitution for one shared Poisson-sampled DP-SGD release. A computable moment bound uses public source data and a simultaneous confidence event (Theorem~\ref{thm:floor} and Corollary~\ref{cor:moment}).
+\item \textbf{Hidden disparity.} A pooled floor above a group's prior-only risk certifies that the population number overstates attainable protection there (Proposition~\ref{prop:witness}). A two-group construction and a three-seed experiment verify this distinction. A CIFAR-10 catalog shows the reverse ordering, with the thinned class having the higher floor.
+\item \textbf{Sampling equalisation.} We use group-dependent sampling under one worst-record accountant to reduce the spread of certified floors while preserving the uniform design's minimum and expected sampling work. Among nine designs, the criterion improves the synthetic minimum and retains uniform sampling on CIFAR-10 (Proposition~\ref{prop:search}).
+\end{itemize}

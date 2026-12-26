@@ -1,0 +1,103 @@
+{
+  "dataset": "acs_race",
+  "name": "ACSIncome-CA 2024 acs_race (d=9, m=16, drop=['RAC1P'])",
+  "elapsed_sec": 599.87,
+  "d_raw": 9,
+  "m_padded": 16,
+  "excluded_cols": [
+    "RAC1P"
+  ],
+  "kept_cols": [
+    "AGEP",
+    "COW",
+    "SCHL",
+    "MAR",
+    "OCCP",
+    "POBP",
+    "RELP",
+    "WKHP",
+    "SEX"
+  ],
+  "K_grid": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "nu2_grid": [
+    0.2,
+    0.4,
+    0.8,
+    1.6,
+    3.2,
+    6.4
+  ],
+  "B_mom": 35,
+  "split_sizes": {
+    "n_perp": 600,
+    "n_targ": 100,
+    "n_est_matched": 1499,
+    "n_est_small": 300,
+    "n_test": 400,
+    "n_train_maj": 3000,
+    "n_train_min": 600
+  },
+  "raw_group_counts": {
+    "White_RAC1": 81348,
+    "Asian_RAC6": 37650,
+    "Black_RAC2": 7818
+  },
+  "natural_weights": {
+    "White_RAC1": 0.6414647993943982,
+    "Asian_RAC6": 0.2968868281604845,
+    "Black_RAC2": 0.06164837244511734
+  },
+  "test1_summary": {
+    "gamma2_pop_abs_lb": 1.1011402911201214,
+    "gamma2_worst_group": "Asian_RAC6",
+    "gamma2_worst_abs_lb": 0.9774915331824515,
+    "gamma2_rel_disparity_pct": 11.23,
+    "gamma5_pop_abs_lb": 0.29885669100145507,
+    "gamma5_worst_group": "Asian_RAC6",
+    "gamma5_worst_abs_lb": 0.19083717387509325,
+    "gamma5_rel_disparity_pct": 36.14,
+    "group_floor_violations": 0,
+    "pop_floor_breaches": []
+  },
+  "test2_summary": {
+    "maj_group": "White_RAC1",
+    "min_group": "Asian_RAC6",
+    "min_prior_ceiling_rho_lb": 0.612623306106312,
+    "min_prior_ceiling_abs_lb": 1.7091720827779955,
+    "eps_sweeps": {
+      "4.0": {
+        "sigma": 1.6559063000228165,
+        "gam_maj": 0.5880571620458639,
+        "maj_rho_lb": 0.5379078994581951,
+        "maj_abs_lb": 1.5219771320843427,
+        "prior_ceiling_blocked": false,
+        "delta_rho_at_0.5": 0.0702149835921948,
+        "acc_min_drop_pp_at_0.5": 0.15000000000000568
+      },
+      "8.0": {
+        "sigma": 1.0804209599168637,
+        "gam_maj": 1.6754331240119111,
+        "maj_rho_lb": 0.41346942709704404,
+        "maj_abs_lb": 1.1698861710184316,
+        "prior_ceiling_blocked": false,
+        "delta_rho_at_0.5": 0.14647816598586394,
+        "acc_min_drop_pp_at_0.5": 0.14999999999999458
+      },
+      "16.0": {
+        "sigma": 0.7689809115657665,
+        "gam_maj": 4.39114146574965,
+        "maj_rho_lb": 0.14074783894035456,
+        "maj_abs_lb": 0.3982373050726281,
+        "prior_ceiling_blocked": false,
+        "delta_rho_at_0.5": 0.3182512325503575,
+        "acc_min_drop_pp_at_0.5": 0.24999999999999467
+      }
+    }
+  }
+}

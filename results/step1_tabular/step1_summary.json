@@ -1,0 +1,351 @@
+{
+  "timestamp_utc": "2026-12-25T19:15:01.090607+00:00",
+  "python_version": "3.13.3",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "script_sha256": "f9c1e24a63634410973aee9cdea50285de70a5599619551b8e60d0461622456a",
+  "acs_csv_sha256": "d97eeafd012351d3b4b4c82f799a383e7dd08986504dcbde64aee741505cea43",
+  "datasets_included": [
+    "synthetic",
+    "acs_race",
+    "acs_race_sex"
+  ],
+  "summaries": {
+    "synthetic": {
+      "dataset": "synthetic",
+      "name": "Synthetic (d=16, Known Priors)",
+      "elapsed_sec": 574.73,
+      "d_raw": 16,
+      "m_padded": 16,
+      "excluded_cols": [],
+      "kept_cols": [
+        "x0",
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "x6",
+        "x7",
+        "x8",
+        "x9",
+        "x10",
+        "x11",
+        "x12",
+        "x13",
+        "x14",
+        "x15"
+      ],
+      "K_grid": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "nu2_grid": [
+        0.2,
+        0.4,
+        0.8,
+        1.6,
+        3.2,
+        6.4
+      ],
+      "B_mom": 35,
+      "split_sizes": {
+        "n_perp": 600,
+        "n_targ": 100,
+        "n_est_matched": 1500,
+        "n_est_small": 300,
+        "n_test": 400,
+        "n_train_maj": 3000,
+        "n_train_min": 600
+      },
+      "raw_group_counts": null,
+      "natural_weights": {
+        "Maj_Isotropic": 0.8,
+        "MinA_TightScale": 0.1,
+        "MinB_LowRank": 0.1
+      },
+      "test1_summary": {
+        "gamma2_pop_abs_lb": 2.0697562326858057,
+        "gamma2_worst_group": "MinB_LowRank",
+        "gamma2_worst_abs_lb": 0.9249778675060994,
+        "gamma2_rel_disparity_pct": 55.31,
+        "gamma5_pop_abs_lb": 1.0509344256380617,
+        "gamma5_worst_group": "MinB_LowRank",
+        "gamma5_worst_abs_lb": 0.38879781463272506,
+        "gamma5_rel_disparity_pct": 63.0,
+        "group_floor_violations": 0,
+        "pop_floor_breaches": [
+          {
+            "gamma": 0.5,
+            "group": "MinA_TightScale",
+            "atk_abs": 1.9732636235384349,
+            "pop_abs_lb": 2.5506320401770006,
+            "group_abs_lb": 1.3730444350190254
+          },
+          {
+            "gamma": 0.5,
+            "group": "MinB_LowRank",
+            "atk_abs": 2.460232470979309,
+            "pop_abs_lb": 2.5506320401770006,
+            "group_abs_lb": 1.392455630241947
+          },
+          {
+            "gamma": 2.0,
+            "group": "MinA_TightScale",
+            "atk_abs": 1.844825209139497,
+            "pop_abs_lb": 2.0697562326858057,
+            "group_abs_lb": 1.1215138229456465
+          }
+        ]
+      },
+      "test2_summary": {
+        "maj_group": "Maj_Isotropic",
+        "min_group": "MinB_LowRank",
+        "min_prior_ceiling_rho_lb": 0.6383340758227986,
+        "min_prior_ceiling_abs_lb": 1.5943187111320871,
+        "eps_sweeps": {
+          "4.0": {
+            "sigma": 1.6559063000228165,
+            "gam_maj": 0.5880571620458639,
+            "maj_rho_lb": 0.6823911999886132,
+            "maj_abs_lb": 2.7378657647522453,
+            "prior_ceiling_blocked": true,
+            "delta_rho_at_0.5": 0.07026799080102919,
+            "acc_min_drop_pp_at_0.5": -0.40000000000000036
+          },
+          "8.0": {
+            "sigma": 1.0804209599168637,
+            "gam_maj": 1.6754331240119111,
+            "maj_rho_lb": 0.5931778555468342,
+            "maj_abs_lb": 2.379927149028197,
+            "prior_ceiling_blocked": true,
+            "delta_rho_at_0.5": 0.17127048943735845,
+            "acc_min_drop_pp_at_0.5": -0.40000000000000036
+          },
+          "16.0": {
+            "sigma": 0.7689809115657665,
+            "gam_maj": 4.39114146574965,
+            "maj_rho_lb": 0.3398558255067619,
+            "maj_abs_lb": 1.3635574867057239,
+            "prior_ceiling_blocked": false,
+            "delta_rho_at_0.5": 0.25247585624413593,
+            "acc_min_drop_pp_at_0.5": -0.40000000000000036
+          }
+        }
+      }
+    },
+    "acs_race": {
+      "dataset": "acs_race",
+      "name": "ACSIncome-CA 2024 acs_race (d=9, m=16, drop=['RAC1P'])",
+      "elapsed_sec": 599.87,
+      "d_raw": 9,
+      "m_padded": 16,
+      "excluded_cols": [
+        "RAC1P"
+      ],
+      "kept_cols": [
+        "AGEP",
+        "COW",
+        "SCHL",
+        "MAR",
+        "OCCP",
+        "POBP",
+        "RELP",
+        "WKHP",
+        "SEX"
+      ],
+      "K_grid": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "nu2_grid": [
+        0.2,
+        0.4,
+        0.8,
+        1.6,
+        3.2,
+        6.4
+      ],
+      "B_mom": 35,
+      "split_sizes": {
+        "n_perp": 600,
+        "n_targ": 100,
+        "n_est_matched": 1499,
+        "n_est_small": 300,
+        "n_test": 400,
+        "n_train_maj": 3000,
+        "n_train_min": 600
+      },
+      "raw_group_counts": {
+        "White_RAC1": 81348,
+        "Asian_RAC6": 37650,
+        "Black_RAC2": 7818
+      },
+      "natural_weights": {
+        "White_RAC1": 0.6414647993943982,
+        "Asian_RAC6": 0.2968868281604845,
+        "Black_RAC2": 0.06164837244511734
+      },
+      "test1_summary": {
+        "gamma2_pop_abs_lb": 1.1011402911201214,
+        "gamma2_worst_group": "Asian_RAC6",
+        "gamma2_worst_abs_lb": 0.9774915331824515,
+        "gamma2_rel_disparity_pct": 11.23,
+        "gamma5_pop_abs_lb": 0.29885669100145507,
+        "gamma5_worst_group": "Asian_RAC6",
+        "gamma5_worst_abs_lb": 0.19083717387509325,
+        "gamma5_rel_disparity_pct": 36.14,
+        "group_floor_violations": 0,
+        "pop_floor_breaches": []
+      },
+      "test2_summary": {
+        "maj_group": "White_RAC1",
+        "min_group": "Asian_RAC6",
+        "min_prior_ceiling_rho_lb": 0.612623306106312,
+        "min_prior_ceiling_abs_lb": 1.7091720827779955,
+        "eps_sweeps": {
+          "4.0": {
+            "sigma": 1.6559063000228165,
+            "gam_maj": 0.5880571620458639,
+            "maj_rho_lb": 0.5379078994581951,
+            "maj_abs_lb": 1.5219771320843427,
+            "prior_ceiling_blocked": false,
+            "delta_rho_at_0.5": 0.0702149835921948,
+            "acc_min_drop_pp_at_0.5": 0.15000000000000568
+          },
+          "8.0": {
+            "sigma": 1.0804209599168637,
+            "gam_maj": 1.6754331240119111,
+            "maj_rho_lb": 0.41346942709704404,
+            "maj_abs_lb": 1.1698861710184316,
+            "prior_ceiling_blocked": false,
+            "delta_rho_at_0.5": 0.14647816598586394,
+            "acc_min_drop_pp_at_0.5": 0.14999999999999458
+          },
+          "16.0": {
+            "sigma": 0.7689809115657665,
+            "gam_maj": 4.39114146574965,
+            "maj_rho_lb": 0.14074783894035456,
+            "maj_abs_lb": 0.3982373050726281,
+            "prior_ceiling_blocked": false,
+            "delta_rho_at_0.5": 0.3182512325503575,
+            "acc_min_drop_pp_at_0.5": 0.24999999999999467
+          }
+        }
+      }
+    },
+    "acs_race_sex": {
+      "dataset": "acs_race_sex",
+      "name": "ACSIncome-CA 2024 acs_race_sex (d=8, m=8, drop=['RAC1P', 'SEX'])",
+      "elapsed_sec": 802.97,
+      "d_raw": 8,
+      "m_padded": 8,
+      "excluded_cols": [
+        "RAC1P",
+        "SEX"
+      ],
+      "kept_cols": [
+        "AGEP",
+        "COW",
+        "SCHL",
+        "MAR",
+        "OCCP",
+        "POBP",
+        "RELP",
+        "WKHP"
+      ],
+      "K_grid": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "nu2_grid": [
+        0.2,
+        0.4,
+        0.8,
+        1.6,
+        3.2,
+        6.4
+      ],
+      "B_mom": 33,
+      "split_sizes": {
+        "n_perp": 600,
+        "n_targ": 100,
+        "n_est_matched": 1500,
+        "n_est_small": 300,
+        "n_test": 400,
+        "n_train_maj": 3000,
+        "n_train_min": 600
+      },
+      "raw_group_counts": {
+        "White_M": 43256,
+        "White_F": 38092,
+        "Asian_M": 18659,
+        "Asian_F": 18991,
+        "Black_M": 3938,
+        "Black_F": 3880
+      },
+      "natural_weights": {
+        "White_M": 0.34109260661115315,
+        "White_F": 0.300372192783245,
+        "Asian_M": 0.1471344309866263,
+        "Asian_F": 0.1497523971738582,
+        "Black_M": 0.03105286399192531,
+        "Black_F": 0.030595508453192026
+      },
+      "test1_summary": {
+        "gamma2_pop_abs_lb": 0.9363279515945145,
+        "gamma2_worst_group": "Asian_M",
+        "gamma2_worst_abs_lb": 0.8559920463166876,
+        "gamma2_rel_disparity_pct": 8.58,
+        "gamma5_pop_abs_lb": 0.0,
+        "gamma5_worst_group": "White_M",
+        "gamma5_worst_abs_lb": 0.0,
+        "gamma5_rel_disparity_pct": 0.0,
+        "group_floor_violations": 0,
+        "pop_floor_breaches": []
+      },
+      "test2_summary": {
+        "maj_group": "White_M",
+        "min_group": "Asian_M",
+        "min_prior_ceiling_rho_lb": 0.5789912288345151,
+        "min_prior_ceiling_abs_lb": 1.580937623151202,
+        "eps_sweeps": {
+          "4.0": {
+            "sigma": 1.6559063000228165,
+            "gam_maj": 0.5880571620458639,
+            "maj_rho_lb": 0.4914381483465184,
+            "maj_abs_lb": 1.3643920209917177,
+            "prior_ceiling_blocked": false,
+            "delta_rho_at_0.5": 0.06887219736538464,
+            "acc_min_drop_pp_at_0.5": 0.20000000000000018
+          },
+          "8.0": {
+            "sigma": 1.0804209599168637,
+            "gam_maj": 1.6754331240119111,
+            "maj_rho_lb": 0.36240642840885,
+            "maj_abs_lb": 1.0061580301423585,
+            "prior_ceiling_blocked": false,
+            "delta_rho_at_0.5": 0.14734807137151912,
+            "acc_min_drop_pp_at_0.5": 0.2500000000000058
+          },
+          "16.0": {
+            "sigma": 0.7689809115657665,
+            "gam_maj": 4.39114146574965,
+            "maj_rho_lb": 0.04952368040327388,
+            "maj_abs_lb": 0.13749383237690094,
+            "prior_ceiling_blocked": false,
+            "delta_rho_at_0.5": 0.4092854679656847,
+            "acc_min_drop_pp_at_0.5": 0.35000000000000586
+          }
+        }
+      }
+    }
+  }
+}

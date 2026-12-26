@@ -1,0 +1,30 @@
+{
+  "study": "paired group audit",
+  "datasets": [
+    "celeba",
+    "cifar",
+    "acs_race",
+    "acs_sex"
+  ],
+  "groups": {
+    "celeba": ["smiling", "unsmiling"],
+    "cifar": ["cat", "other"],
+    "acs_race": ["race_1", "race_2", "race_3", "race_4", "race_5", "race_6", "race_7", "race_8", "race_9"],
+    "acs_sex": ["sex_1", "sex_2"]
+  },
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "views": [
+    "informed",
+    "adaptive"
+  ],
+  "metric": "mse",
+  "comparison": "one common unit per dataset",
+  "delta": 0.00001,
+  "epsilon": 2,
+  "steps": 100,
+  "rate": 0.02
+}
