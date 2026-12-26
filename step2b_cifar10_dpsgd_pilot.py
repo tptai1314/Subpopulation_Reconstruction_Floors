@@ -102,23 +102,22 @@ class WideResNet16_4_GN(nn.Module):
 @torch.no_grad()
 def apply_augmult_gpu(imgs: torch.Tensor, augmult: int) -> torch.Tensor:
     """
-    Applies `augmult` independent random crop (pad=4) + horizontal flip copies
-    per image on GPU. Returns shape (augmult * B, 3, 32, 32).
+    Fully vectorized GPU random crop (pad=4) + horizontal flip for `augmult`
+    independent copies per image (zero Python loop over batch size B).
+    Returns shape (augmult * B, 3, 32, 32).
     """
     if augmult == 1:
         return imgs
     B, C, H, W = imgs.shape
-    padded = F.pad(imgs, (4, 4, 4, 4), mode="reflect")
+    padded_nhwc = F.pad(imgs, (4, 4, 4, 4), mode="reflect").permute(0, 2, 3, 1).contiguous()
+    batch_idx = torch.arange(B, device=imgs.device).view(B, 1, 1)
+    base_h = torch.arange(H, device=imgs.device).view(1, H, 1)
+    base_w = torch.arange(W, device=imgs.device).view(1, 1, W)
     outs = []
     for _ in range(augmult):
-        # Vectorized random crop per sample via grid or simple slice per random shift
-        top = torch.randint(0, 9, (B,), device=imgs.device)
-        left = torch.randint(0, 9, (B,), device=imgs.device)
-        cropped = torch.empty_like(imgs)
-        # Fast grouping by small shift or direct loop (B <= 64 microbatch -> <0.1ms)
-        for i in range(B):
-            t, l = int(top[i]), int(left[i])
-            cropped[i] = padded[i, :, t : t + H, l : l + W]
+        top = torch.randint(0, 9, (B, 1, 1), device=imgs.device)
+        left = torch.randint(0, 9, (B, 1, 1), device=imgs.device)
+        cropped = padded_nhwc[batch_idx, top + base_h, left + base_w].permute(0, 3, 1, 2).contiguous()
         flip = torch.rand(B, device=imgs.device) < 0.5
         if flip.any():
             cropped[flip] = torch.flip(cropped[flip], dims=[3])
@@ -163,8 +162,9 @@ def train_and_eval_one_run(
     rng = np.random.default_rng(seed)
 
     base_model = WideResNet16_4_GN(num_classes=10, widen_factor=4, num_groups=16).to(device)
-    model = GradSampleModule(base_model)
+    # Deepcopy EMA BEFORE attaching Opacus GradSampleModule hooks (clean hook-free EMA model)
     ema_model = copy.deepcopy(base_model).eval()
+    model = GradSampleModule(base_model)
 
     params = [p for p in model.parameters() if p.requires_grad]
     velocities = [torch.zeros_like(p) for p in params]
@@ -242,9 +242,10 @@ def train_and_eval_one_run(
                 velocities[p_idx].mul_(momentum).add_(g_noisy)
                 p.add_(velocities[p_idx], alpha=-lr)
 
-            # EMA post-processing update
+            # Bias-corrected warmup EMA (De et al. 2022; pure post-processing, 0 DP cost)
+            cur_ema = min(ema_decay, (1.0 + step) / (10.0 + step))
             for p_ema, p_raw in zip(ema_model.parameters(), base_model.parameters()):
-                p_ema.mul_(ema_decay).add_(p_raw, alpha=1.0 - ema_decay)
+                p_ema.mul_(cur_ema).add_(p_raw, alpha=1.0 - cur_ema)
 
         if step == 1 or step % max(1, T // 4) == 0 or step == T:
             print(f"    step {step:4d}/{T} | batch={len(batch_idx):4d} | elapsed={time.time()-t_start:.1f}s", flush=True)
