@@ -468,7 +468,17 @@ class ExactLPIPSFeatureExtractor(_ModuleBase):
         _require_torch()
         super().__init__()
         import lpips
-        self.loss_fn = lpips.LPIPS(net="alex").to(device).eval()
+        # PyTorch >= 2.6 defaults torch.load(..., weights_only=True), which rejects
+        # lpips==0.1.4's bundled pre-1.6 legacy checkpoint weights/v0.1/alex.pth.
+        _orig_load = torch.load
+        def _compat_load(*args, **kwargs):
+            kwargs.setdefault("weights_only", False)
+            return _orig_load(*args, **kwargs)
+        torch.load = _compat_load
+        try:
+            self.loss_fn = lpips.LPIPS(net="alex").to(device).eval()
+        finally:
+            torch.load = _orig_load
         for p in self.loss_fn.parameters():
             p.requires_grad_(False)
         self.device = device
