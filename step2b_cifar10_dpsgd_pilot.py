@@ -154,9 +154,11 @@ def train_and_eval_one_run(
     public_class_weights: np.ndarray = None,
     tau_train: float = 1.0,
     tau_post: float = 1.0,
+    use_bf16: bool = True,
     seed: int = 0,
 ):
     device = X_train_gpu.device
+    bf16_enabled = bool(use_bf16 and device.type == "cuda" and torch.cuda.is_bf16_supported())
     torch.manual_seed(seed)
     np.random.seed(seed)
     rng = np.random.default_rng(seed)
@@ -207,19 +209,20 @@ def train_and_eval_one_run(
                 ys = y_train_gpu[idx_t].repeat(augmult)
 
                 model.zero_grad(set_to_none=True)
-                logits = model(imgs)
-                if train_logit_bias is not None:
-                    logits = logits + train_logit_bias
-                per_ex_loss = F.cross_entropy(logits, ys, reduction="none")
-                # Divide by augmult so summed backward averages the K augmentations
-                loss = torch.sum(per_ex_loss) / float(augmult)
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=bf16_enabled):
+                    logits = model(imgs)
+                    if train_logit_bias is not None:
+                        logits = logits + train_logit_bias
+                    per_ex_loss = F.cross_entropy(logits.float(), ys, reduction="none")
+                    # Divide by augmult so summed backward averages the K augmentations
+                    loss = torch.sum(per_ex_loss) / float(augmult)
                 loss.backward()
 
-                # Average grad_sample over augmult copies BEFORE per-example clipping
+                # Average grad_sample over augmult copies in exact FP32 BEFORE per-example clipping
                 avg_grads = []
                 sq_norms = torch.zeros(B_mb, device=device, dtype=torch.float32)
                 for p in params:
-                    gs = p.grad_sample  # (augmult * B_mb, *p.shape)
+                    gs = p.grad_sample.float()  # (augmult * B_mb, *p.shape) in exact FP32
                     gs = gs.view(augmult, B_mb, *p.shape).sum(dim=0)  # already /augmult in loss
                     avg_grads.append(gs)
                     sq_norms += torch.sum(gs.reshape(B_mb, -1) ** 2, dim=1)
@@ -298,12 +301,18 @@ def main():
     parser.add_argument("--microbatch", type=int, default=64)
     parser.add_argument("--augmult", type=int, default=4)
     parser.add_argument("--lr", type=float, default=1.0)
+    parser.add_argument("--no-bf16", action="store_true", help="Disable BF16 autocast (use pure FP32)")
     parser.add_argument("--seed", type=int, default=2027)
     parser.add_argument("--smoke", action="store_true", help="Ultra-fast 1-min sanity test")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"[INFO] Device: {device}")
+    use_bf16 = (not args.no_bf16) and (device.type == "cuda") and torch.cuda.is_bf16_supported()
+    if device.type == "cuda":
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+        torch.backends.cudnn.benchmark = True
+    print(f"[INFO] Device: {device} | BF16 autocast: {use_bf16} | TF32+cudnn.benchmark: {device.type == 'cuda'}")
 
     with open(args.audit_cache, "r", encoding="utf-8") as f:
         cache = json.load(f)
@@ -397,7 +406,7 @@ def main():
                     q_maj=q_base, q_min=q_min, sigma=sigma, T=T,
                     lr=args.lr, augmult=args.augmult, microbatch_size=args.microbatch,
                     reweight_mode=mode, public_class_weights=public_class_weights,
-                    seed=args.seed,
+                    use_bf16=use_bf16, seed=args.seed,
                 )
 
                 row = {
