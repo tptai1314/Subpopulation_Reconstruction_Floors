@@ -1,26 +1,28 @@
-\section{Preliminaries and Problem Setup}\label{sec:setup}
-A training algorithm releases a transcript $Y$ computed from background records $B$ and one target record $Z$. A transcript may contain the final parameters or the whole sequence of noisy updates. Let $G=g(Z)$ take values in a finite partition $\mathcal G$ with positive probabilities $\pi_g$. The target's numerical features are $X=x(Z)\in[0,1]^d$. A fixed map $x$ specifies the harm being measured. The label and any group fields supplied to the adversary are excluded from the scored coordinates. In images we retain pixel units after dividing intensities by 255. In tabular data the public encoding defines the unit of error. Comparisons use one encoding and dimension within a dataset.
+\section{Problem Setup and Threat Model}\label{sec:setup}
 
-\begin{assumption}[Target and release]\label{ass:source}
-The pair $(G,Z)$ is independent of $B$. Initialization and mechanism coins are independent of the records. Conditional on the observed $(Y,B,G)$, the decoder's additional coins are independent of $Z$. The conditional law $P_g=\mathcal L(X\mid G=g)$ is known to the adversary.
-\end{assumption}
-
-Independence refers to the sampling experiment. For example, drawing one public reference target independently of a fixed background meets it. Putting a second photograph of that same person in the background generally changes the model. Data-dependent preprocessing shared across rows can also violate it. The adversary knows the training rule, public hyperparameters and model architecture. It sees no sampling indicators, random seeds used for privacy, or realized minibatch counts. Appendix~\ref{app:implementation} and Figure~\ref{fig:threat} specify the release boundary.
-
-\begin{definition}[Risk and source function]\label{def:risk}
-Write $\ell(x,a)=\|x-a\|_2^2/d$ for mean squared error (MSE) and let $A$ be a randomized reconstruction in $[0,1]^d$. For group $g$, define $L_g(A)=\mathbb E[\ell(X,A)\mid G=g]$. For a source law $P$ and an information allowance $k\geq0$ in nats, define its distortion--rate function
-\begin{equation}
- \mathcal D_P(k)=\inf_{K:\ I_P(X;A)\leq k}\mathbb E_{P K}\ell(X,A).
- \label{eq:rd}
+\paragraph{Data, public groups, and representations.}
+Let $(X, Y, G)$ be drawn from a joint distribution over $\mathcal{X}\times\mathcal{Y}\times\mathcal{G}$, where $\mathcal{G}$ is a finite public partition of the domain and $P_g := P_{X\mid G=g}$ denotes the conditional feature law of group $g\in\mathcal{G}$ with $P(G=g)>0$. On ACSIncome-CA, the sensitive attribute(s) defining $G$ are excluded from the audited feature vector $X$ (\texttt{RAC1P} in \texttt{acs\_race}; both \texttt{RAC1P} and \texttt{SEX} in \texttt{acs\_race\_sex}), and features are standardized using a strictly disjoint public calibration slice ($5{,}000$ rows) fixed before auditing; all subsequent bounds condition on this fixed preprocessing. Let $\Psi:\mathcal{X}\to\mathbb{R}^m$ be a fixed, data-independent representation map---either the identity on tabular or pixel coordinates, or a linearized frozen AlexNet LPIPS feature map \citep{zhang2018lpips}. Write $Z=\Psi(X)$, with conditional covariance $\Sigma_g:=\mathrm{Cov}(Z\mid G=g)$, trace $V_g:=\mathrm{tr}\,\Sigma_g<\infty$, and \emph{population prior RMSE}
+\begin{equation}\label{eq:rmse_prior}
+  S_g := \sqrt{V_g} = \inf_{\hat z}\sqrt{\mathbb{E}\big[\|Z-\hat z\|_2^2 \mid G=g\big]}.
 \end{equation}
-Here $K(da\mid x)$ ranges over stochastic reconstruction kernels. This is the generalized inverse form of the rate--distortion trade-off \citep{cover}. Clipping each output coordinate to the unit interval can only decrease squared error.
-\end{definition}
+On an independent calibration split $D_\perp$, we estimate the empirical trace $\widehat V_g := \mathrm{tr}\,\widehat\Sigma_g$ and \emph{calibration prior RMSE} $\widehat S_g := \sqrt{\widehat V_g}$.
 
-\paragraph{Which average?}
-The population-only decoder knows $P=\sum_g\pi_gP_g$ and sees $(Y,B)$. The group-informed decoder also sees $G$. Averaging the latter's groupwise guarantees yields $\sum_g\pi_g F_g$. Applying a pooled-source bound to the former gives a different object. The distinction matters even for a constant model. Writing $\mu_g=\mathbb E[X\mid G=g]$, $\mu=\mathbb E X$ and $V_g=\mathbb E[\ell(X,\mu_g)\mid G=g]$, the pooled prior risk is
-\begin{equation}
- V_{\mathrm{pool}}=\sum_g\pi_g V_g+
-             \sum_g\pi_g\|\mu_g-\mu\|^2/d .
- \label{eq:variance}
+\paragraph{Informed subgroup adversary, mechanism randomness, and conditional independence.}
+Let $D=\{(X_j,Y_j,G_j)\}_{j=1}^n$ be a training dataset processed by a single $T$-step DP-SGD release outputting $\Theta=\theta_{0:T}$. The privacy unit is one training record under add/remove adjacency. We condition on the fixed public design, including the initialization when public. Auxiliary information $S$ (containing all other training records and any side information beyond $G_i=g$) is available before training. Conditional on the design, the mechanism draws fresh sampling coins, augmentation randomness, and Gaussian noise independently of the data and $S$. The observer receives no private random seeds or inclusion indicators, and each update uses only the noisy sums and the public design. Given $(S,\Theta,G_i=g)$ and the public mechanism specification, an adversary $\mathcal{A}$ outputs $\widehat Z=\mathcal{A}(S,\Theta,G_i=g)\in\mathbb{R}^m$, scored by expected root mean squared error
+\begin{equation}\label{eq:risk_def}
+\begin{aligned}
+  R_g(\mathcal{A};M) &:= \sqrt{\mathbb{E}\big[\|Z_i-\widehat Z\|_2^2 \mid G_i=g\big]}, \\
+  R_g^\star(M) &:= \inf_{\mathcal{A}} R_g(\mathcal{A};M).
+\end{aligned}
 \end{equation}
-The second term is error removed by learning the group before observing a model. Even the first term, which compares attackers with the same side information, can exceed the risk for one group.
+Throughout the conditional-source certificate (Section~\ref{sec:theory}), we condition on the fixed public audit design and assume $X_i \perp S \mid G_i$ together with finite conditional second moments of $Z_i=\Psi(X_i)$ and independent calibration and estimation samples from $P_g$. When records in $S$ depend on $X_i$ given $G_i$ (for instance, duplicate records, shared households in ACS PUMS, or multiple images of the same person within one split of CelebA), $I(X_i;S\mid G_i=g)$ can be strictly positive and an adversary could exploit $S$ even under a constant release $\Theta$; we state this boundary explicitly for each benchmark in Section~\ref{sec:experiments} and Appendix~\ref{app:impl}.
+
+\paragraph{Absolute floors and calibration-normalized index.}
+Raw RMSE scales with $\widehat S_g$ across groups and representations. Alongside the certified absolute lower bound $\underline L_g(\gamma)$ (in representation units), we report the \emph{calibration-normalized index}
+\begin{equation}\label{eq:rel_floor_def}
+  \widehat\rho_g(\gamma) := \frac{\underline L_g(\gamma)}{\widehat S_g} \qquad (\widehat S_g > 0).
+\end{equation}
+Because $\widehat S_g$ is estimated on $D_\perp$, $\widehat\rho_g(\gamma)$ uses the calibration scale and is not constrained to $[0,1]$; certifying a fraction of the unknown population prior RMSE $S_g$ would require either known $S_g$ or an additional simultaneous upper confidence bound on $S_g$. If $\widehat S_g=0$, the ratio is omitted and no degenerate Gaussian kernel is evaluated.
+
+\paragraph{Strict five-way disjoint sample-splitting discipline.}
+To prevent adaptive overfitting of audit hyperparameters, each dataset is partitioned into five disjoint splits: (1) $D_\perp$ to estimate $\widehat V_g$ and fix the orthogonal rotation $U_g\in O(m)$ and dither bandwidths; (2) $D_{\mathrm{est}}$ (size $n_{\mathrm{est}}$ per group) exclusively for computing the finite-sample entropy lower bound; (3) $D_{\mathrm{targ}}$ for held-out simulated posterior-decoder checks; and (4) $D_{\mathrm{train}}, D_{\mathrm{test}}$ for DP-SGD training and accuracy evaluation. On CelebA, unique \texttt{celeb\_id} identities are partitioned with zero overlap across all five roles, though multiple images of one identity may still appear within a single role (Section~\ref{sec:exp_celeba}, Appendix~\ref{app:impl}). No statistic from $D_{\mathrm{est}}$ influences $U_g$, the grid $\mathcal{G}_{\mathrm{grid}}$, or the bandwidths $s_j$.

@@ -1,0 +1,31 @@
+% Auto-generated from results/step1_tabular/test1_*.csv
+\begin{table*}[t]
+\centering
+\caption{Tabular subgroup reconstruction audit at $\gamma=2.0$\,bits on Synthetic ($d=16$) and ACSIncome-CA 2024 ($N=203{,}591$; sensitive attributes excluded from $X$). $\widehat S_g=\sqrt{\mathrm{tr}\,\widehat\Sigma_g}$ is the calibration prior RMSE on $D_\perp$ ($n_\perp=600$); $\widehat\rho_g=\underline L_g/\widehat S_g$ uses $n_{\mathrm{est}}=1{,}500$ ($1{,}499$ for ACS Race); $\Delta\widehat\rho_g$ shows the drop when $n_{\mathrm{est}}=300$. Decoder RMSE is evaluated on $n_{\mathrm{targ}}=100$ held-out targets over the simulated single-step Gaussian channel ($q=1,T=1$) using shadow bank $D_{\mathrm{est}}$; $\mathrm{Atk}/\widehat S_g$ divides Decoder RMSE by the reported $\widehat S_g$ (the CSV column \texttt{atk\_rho} divides instead by the shadow-bank prior RMSE on $D_{\mathrm{est}}$). All 36 subgroup decoder estimates across $\gamma\in\{0.5,2.0,5.0\}$ lie above their subgroup bounds.}
+\label{tab:step1_tabular}
+\small
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Benchmark & Group & $\widehat S_g$ & $\underline L_g$ & $\widehat\rho_g$ & $\Delta\widehat\rho_g$ ($300$) & Decoder RMSE & $\mathrm{Atk}/\widehat S_g$ & $<$ Pooled? \\
+\midrule
+Synthetic ($d=16$) & \textsc{Pooled} & 3.828 & 2.070 & 0.541 & --- & --- & --- & --- \\
+ & Maj\_Isotropic & 4.012 & 2.269 & 0.566 & +0.143 & 3.748 & 0.934 & No \\
+ & MinA\_TightScale & 2.020 & 1.122 & 0.555 & +0.141 & 1.845 & 0.913 & \textbf{Yes} \\
+ & MinB\_LowRank & 2.498 & 0.925 & 0.370 & +0.101 & 2.144 & 0.858 & No \\
+\midrule
+ACS Race ($d=9$) & \textsc{Pooled} & 2.816 & 1.101 & 0.391 & --- & --- & --- & --- \\
+ & White\_RAC1 & 2.829 & 1.058 & 0.374 & +0.113 & 2.496 & 0.882 & No \\
+ & Asian\_RAC6 & 2.790 & 0.977 & 0.350 & +0.093 & 2.256 & 0.808 & No \\
+ & Black\_RAC2 & 2.988 & 1.060 & 0.355 & +0.098 & 2.675 & 0.895 & No \\
+\midrule
+ACS Race$\times$Sex ($d=8$) & \textsc{Pooled} & 2.712 & 0.936 & 0.345 & --- & --- & --- & --- \\
+ & White\_M & 2.776 & 0.906 & 0.326 & +0.107 & 2.221 & 0.800 & No \\
+ & White\_F & 2.553 & 0.866 & 0.339 & +0.112 & 2.242 & 0.878 & No \\
+ & Asian\_M & 2.731 & 0.856 & 0.313 & +0.097 & 2.172 & 0.795 & No \\
+ & Asian\_F & 2.481 & 0.857 & 0.345 & +0.111 & 2.173 & 0.876 & No \\
+ & Black\_M & 2.944 & 1.007 & 0.342 & +0.091 & 2.414 & 0.820 & No \\
+ & Black\_F & 2.616 & 0.909 & 0.348 & +0.094 & 2.031 & 0.777 & No \\
+\bottomrule
+\end{tabular}
+\end{table*}

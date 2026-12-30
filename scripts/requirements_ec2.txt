@@ -1,0 +1,9 @@
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+pillow>=10.0
+torch>=2.1
+torchvision>=0.16
+opacus>=1.4.0
+lpips>=0.1.4
+datasets>=2.18

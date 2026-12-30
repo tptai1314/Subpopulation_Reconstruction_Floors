@@ -1,28 +1,50 @@
-\section{Method}\label{sec:method}
-\paragraph{1. Condition the source and the channel.}
-Fix a target group before applying the information bound. The source side of the analysis then uses $P_g$. The mechanism side compares training with the target present to training with that target absent, with the same background, initialization law and update rule. The latter must be well-defined without the target. This comparison makes it possible to account for an inclusion probability that depends on the target's group.
+\section{Methodology: Auditing and Group-Aware Schedules}\label{sec:method}
 
-\paragraph{2. Estimate floors in a common unit.}
-Use separate CelebA attribute, CIFAR class and ACS demographic partitions. For each, report the pooled-source floor, the weighted group-informed floor and each group floor. Estimate the conditional source from public reference data independent of the private release. For a declared finite benchmark prior its variance can be computed directly. For a population interpretation use a lower confidence bound on the variance (\S\ref{sec:theory}). The same scaling, confidence level, inclusion schedule and scored feature set apply to both sides of every comparison.
+Our pipeline pairs (i) a zero-leakage finite-sample subgroup auditor with (ii) group-aware Poisson subsampling schedules evaluated under two task-specific DP-SGD training policies.
 
-\paragraph{3. Evaluate informed reconstruction.}
-Measure error against the group floor for the same release, side information and distortion. The evaluation follows the informed-adversary setting of \citet{balle}. A decoder selected using public calibration data provides an adaptive comparison. Aggregate paired losses by seed and group. A lower bound concerns expected error across targets and release randomness. It need not lie below every realized error, and a large difference between mean error and the floor does not identify its cause.
+\subsection{High-Dimensional Subgroup Auditing}
 
-\paragraph{4. Choose group-aware sampling rates.}
-Fix an overall privacy ceiling $(\varepsilon_*,\delta)$, public work weights $w_g>0$ summing to one, an expected inclusion rate $\bar q$, and a finite menu of candidate rate vectors. Keep $\sum_g w_g q_g=\bar q$ across candidates. For each vector recalibrate the noise multiplier $\sigma$ to the same reported $\varepsilon_*$ under one accountant. Then compare the group floors. The menu includes uniform sampling so there is always a feasible reference if the accountant can meet the budget. Figure~\ref{fig:pipeline} traces all four stages.
-\input{figures/fig_pipeline}
+\paragraph{Structured Kronecker Hadamard rotations.}
+To spread feature energy across $N_k=m/k$ blocks without $O(m^2)$ dense rotations, we apply exact orthogonal transforms $U_g = m^{-1/2} H_m D_g$ fixed on $D_\perp$, where $D_g$ is a Rademacher diagonal sign matrix and $H_m$ is a Kronecker product of orthogonal Hadamard matrices:
+\begin{itemize}
+  \item \textbf{Tabular:} Walsh--Hadamard $H_{16}$ for Synthetic ($d=16,m=16$, $0\%$ padding) and ACS Race ($d=9$, zero-padded to $m=16$); $H_8$ for ACS Race$\times$Sex ($d=8,m=8$, $0\%$ padding).
+  \item \textbf{CIFAR-10 Pixel ($m=3{,}072$):} $H_{3072} = H_{12} \otimes H_{64} \otimes H_4$, where $H_{12}$ is the Paley Type-I Hadamard matrix ($H_{12}H_{12}^\top=12 I_{12}$), yielding $0\%$ padding.
+  \item \textbf{CelebA $64{\times}64$ Pixel ($m=12{,}288$):} $H_{12288} = H_{12} \otimes H_{64} \otimes H_{16}$ ($0\%$ padding).
+  \item \textbf{Linearized AlexNet LPIPS ($m=32{,}768$):} Using frozen \texttt{lpips==0.1.4} (\texttt{net='alex'}) \citep{zhang2018lpips}, inputs are bilinearly resized to $64{\times}64$ (\texttt{align\_corners=False}), scaled to $[-1,1]$, passed through AlexNet's 5 feature layers, channel-normalized, and scaled by $\sqrt{\max(w_\ell,0)}/\sqrt{H_\ell W_\ell}$, producing $d_{\mathrm{LPIPS}}=31{,}872$ coordinates zero-padded to $m=32{,}768=2^{15}$ with $H_{32768}=H_{64}\otimes H_{64}\otimes H_8$. On our runtime verification check (4 random $32{\times}32$ image pairs), $\max|\|\Psi_{\mathrm{LPIPS}}(x)-\Psi_{\mathrm{LPIPS}}(x')\|_2^2 - \mathrm{LPIPS}(x,x')| = 1.49\times 10^{-8}$.
+\end{itemize}
+
+\paragraph{Adaptive GPU Median-of-Means LCB.}
+We use $\alpha=0.05$ ($\alpha_1=\alpha_2=0.025$) and $\nu^2\in\{0.2,0.4,0.8,1.6,3.2,6.4\}$, with $K\in\{1,2,4,8,16\}$ ($|\mathcal{G}_{\mathrm{grid}}|=30, B=35$) on Synthetic and ACS Race, $K\in\{1,2,4,8\}$ ($|\mathcal{G}_{\mathrm{grid}}|=24, B=33$) on ACS Race$\times$Sex, and $K\in\{4,8,16,32\}$ ($|\mathcal{G}_{\mathrm{grid}}|=24, B=33$) on CIFAR-10 and CelebA (both Pixel and LPIPS). For each cell, $M_{\mathrm{rep}}$ is set deterministically from $(D_\perp, D_{\mathrm{est}})$ before Monte Carlo sampling. Each replicate averages the Monte Carlo draws within each block and then averages over blocks. We take the median of the $B$ independent replicate estimates and subtract the realized Monte Carlo and sampling margins in Proposition~\ref{prop:mom_lcb}. The design target is $t_{\mathrm{MC}}^{\mathrm{MoM}}/k \le 0.02$\,bits per coordinate; across all $528$ CIFAR-10 cells ($M_{\mathrm{rep}}\in[64,1026]$) and $480$ CelebA cells ($M_{\mathrm{rep}}\in[64,259]$), the realized $t_{\mathrm{MC}}^{\mathrm{MoM}}/k$ lies in $[0.0089, 0.0200]$\,bits per coordinate (zero cells exceeded the target).
+
+\subsection{Group-Aware Subsampling and Training Policies}
+
+Algorithm~\ref{alg:equalise} outlines the audit-and-schedule workflow for a fixed public grouping, baseline rate $q_0$, and reference target $\tau$. We denote the minority sampling ratio by $r := q_{\min}/q_0 \in (0,1]$ (keeping $q_h$ for the actual Poisson inclusion probability in \eqref{eq:gamma_group}). Holding non-target groups at $q_0$ preserves $q_{\max}=q_0$ and therefore the single-release record-level DP bound (Lemma~\ref{lem:group_leakage}). When the target $\tau$ cannot be reached even at $q_g=0$, Algorithm~\ref{alg:equalise} flags \textsc{Target Unattainable by This Certificate}; in our empirical sweeps we evaluate a pre-specified grid of ratios $r$ (never optimizing $r$ on $D_{\mathrm{test}}$).
 
 \begin{algorithm}[t]
-\caption{Group-aware floor equalisation}\label{alg:search}
+\caption{Group-Aware Subsampling Schedule for a Relative Target}
+\label{alg:equalise}
 \begin{algorithmic}[1]
-\REQUIRE Public priors or bounds, work weights, finite rate menu, $\bar q,\varepsilon_*,\delta,T$
-\STATE Evaluate the uniform design and store its minimum floor $m_0$ and spread $s_0$.
-\FOR{each rate vector with the specified expected work}
-\STATE Calibrate noise using the largest inclusion rate and the common privacy accountant.
-\STATE Compute $F_g$ from the conditional source and the group leakage cap for every $g$.
-\STATE Retain the design if $\min_g F_g\geq m_0$.
+\REQUIRE Disjoint splits $(D_\perp, D_{\mathrm{est}}, D_{\mathrm{train}})$, single-release budget $(\varepsilon,\delta)$, steps $T$, base rate $q_0$, reference group $g'\in\mathcal{G}$ (kept at $q_{g'}=q_0$), target $\tau>0$, tolerance $\eta>0$.
+\STATE Initialize $q_h \leftarrow q_0$ for all $h\in\mathcal{G}$; calibrate $\sigma$ for $(q_0, T, \delta)\to(\varepsilon,\delta)$ and compute $\gamma_0 = \gamma(q_0,\sigma,T)$.
+\STATE Audit each $g\in\mathcal{G}$ on $(D_\perp, D_{\mathrm{est}})$ via Proposition~\ref{prop:mom_lcb}; if $\widehat S_g=0$, mark $\widehat\rho_g$ undefined and skip $g$.
+\FOR{each target group $g\neq g'$ with $\widehat S_g>0$}
+  \IF{$\widehat\rho_g(\gamma_0) \ge \tau$}
+    \STATE Keep $q_g \leftarrow q_0$ (already met).
+  \ELSIF{$\widehat\rho_g(0) < \tau$}
+    \STATE Flag \textsc{Target Unattainable by This Certificate}; keep $q_g$ unspecified by bisection.
+  \ELSIF{$\widehat\rho_g(0) = \tau$}
+    \STATE Set $q_g \leftarrow 0$.
+  \ELSE
+    \STATE Bisect on $[0,q_0]$ to find $q_g^\star$ with $|\widehat\rho_g(\gamma(q_g^\star,\sigma,T)) - \tau|\le \eta$ and assign $q_g \leftarrow q_g^\star$.
+  \ENDIF
 \ENDFOR
-\STATE Return a retained design of smallest spread, breaking ties by largest minimum, then a fixed order.
+\STATE Train one DP-SGD release on $D_{\mathrm{train}}$ using the assigned schedule $(q_h)_{h\in\mathcal{G}}$ (with $q_{\max}=q_0$ since $q_{g'}=q_0$), per-record clip $C$ (after view averaging), and noise $\sigma C$.
 \end{algorithmic}
 \end{algorithm}
-For two groups the menu can use a ratio $r=q_1/q_2$. Then $q_2=\bar q/(w_1r+w_2)$ and $q_1=rq_2$. For larger partitions we use the same construction with one designated group and a common rate for the rest. The restriction trades resolution for a small search. A narrower spread can coexist with a reduction in a previously high floor. We therefore report the minimum, the spread, both sampling rates, noise, and validation utility separately.
+
+\paragraph{Comparing training policies under per-record clipping.}
+Lowering $r=q_{\min}/q_0<1$ reduces expected minority participation in each step. We evaluate two training modifications alongside uniform clipping (\texttt{plain}, $C_{\mathrm{maj}}=C_{\min}=C$):
+\begin{itemize}
+  \item \textbf{Class-aligned multi-class CIFAR-10 (\texttt{logit-adj}):} Following \citet{menon2021}, we add a fixed public logit offset $\tau_{\mathrm{la}}\log\tilde\pi_y$ inside cross-entropy (using public split class proportions $\tilde\pi_y$ adjusted by $r$, requiring no private statistics).
+  \item \textbf{Attribute-shared binary CelebA \texttt{Smiling} (\texttt{asym-clip}):} For a non-zero vector $v\neq 0$ and positive scalar $a>0$, $\operatorname{clip}_C(av)=\min(a\|v\|_2, C)\,v/\|v\|_2$; when $a\neq 1$, the two clipped vectors agree identically if both norms reach the clipping threshold $C$ (e.g., if $\|v\|_2=2C$ and $a=1/4$, their norms differ as $C$ vs.\ $C/2$). For a single binary-logit example with a fixed logit Jacobian, a scalar logit shift preserves the gradient direction, though different per-view factors across augmented views can change the direction of their aggregate. To test whether reducing majority gradient norm improves minority accuracy on binary \texttt{Smiling}, \texttt{asym-clip} sets $C_{\mathrm{maj}}=\beta C < C = C_{\min}$ with $\beta=\operatorname{clip}(0.85\,r^{0.35}, 0.45, 0.85)$ alongside group-conditional logit offsets estimated strictly on public $D_\perp$ and a minority margin $\tau_{\mathrm{m}}\log(1/r)$ (so majority effective sensitivity never exceeds $C$, preserving the same single-release DP bound). We treat explanations involving shared-feature signal-to-noise ratio (SNR) as hypotheses rather than identified causal mechanisms, because test accuracy differences alone do not isolate feature SNR.
+\end{itemize}

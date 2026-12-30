@@ -1,0 +1,25 @@
+% Auto-generated from results/step3a_cifar10/cifar10_step3a_3seed_summary.csv
+\begin{table*}[t]
+\centering
+\caption{CIFAR-10 3-seed DP-SGD sweep (WRN-16-4 GN, 60 epochs, $n_{\mathrm{train}}=23{,}800$, $4{:}1$ imbalance on minority classes \texttt{4\_deer} \& \texttt{6\_frog}, seeds $\{0,1,2\}$, mean $\pm$ SD of per-seed 2-decimal rounded accuracies; two-stage rounding explains the $0.01$\,pp difference at $\varepsilon=8$, \texttt{logit-adj} $r=0.50$). Floors compare \texttt{4\_deer} ($\widehat\rho_{\min}$) against \texttt{9\_truck} ($\widehat\rho_{\mathrm{ref}}$), while Acc\textsubscript{Min} aggregates \texttt{4\_deer} and \texttt{6\_frog}. Bold marks $\widehat\rho_{\min} \ge \widehat\rho_{\mathrm{ref}}$ (unrounded test).}
+\label{tab:cifar10_3seed}
+\small
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+$\varepsilon$ & Policy & $r=q_{\min}/q_0$ & $\gamma_{\min}$ (bits) & $\widehat\rho_{\mathrm{ref}}^{\mathrm{pix}}$ / $\widehat\rho_{\min}^{\mathrm{pix}}$ & $\widehat\rho_{\mathrm{ref}}^{\mathrm{lpips}}$ / $\widehat\rho_{\min}^{\mathrm{lpips}}$ & Acc\textsubscript{All} (\%) & Acc\textsubscript{Maj} (\%) & Acc\textsubscript{Min} (\%) \\
+\midrule
+8 & \texttt{plain} & 1.00 & 1.584 & 0.6499 / 0.5846 & 0.7094 / 0.7081 & 49.89$\pm$0.33 & 59.79$\pm$0.51 & 10.30$\pm$2.08 \\
+ & \texttt{logit-adj} & 1.00 & 1.584 & 0.6499 / 0.5846 & 0.7094 / 0.7081 & 52.75$\pm$0.32 & 60.05$\pm$0.41 & 23.53$\pm$1.44 \\
+ & \texttt{logit-adj} & 0.75 & 0.900 & 0.6499 / 0.6443 & 0.7094 / \textbf{0.7704} & 50.52$\pm$1.00 & 58.10$\pm$0.64 & 20.22$\pm$2.46 \\
+ & \texttt{logit-adj} & 0.50 & 0.404 & 0.6499 / \textbf{0.6987} & 0.7094 / \textbf{0.8229} & 49.24$\pm$0.76 & 58.76$\pm$0.63 & 11.20$\pm$1.39 \\
+ & \texttt{logit-adj} & 0.30 & 0.147 & 0.6499 / \textbf{0.7338} & 0.7094 / \textbf{0.8535} & 48.57$\pm$0.77 & 59.07$\pm$0.19 & 6.60$\pm$3.25 \\
+\midrule
+16 & \texttt{plain} & 1.00 & 4.064 & 0.4474 / 0.3988 & 0.5317 / 0.5306 & 54.82$\pm$0.38 & 64.57$\pm$0.23 & 15.80$\pm$1.00 \\
+ & \texttt{logit-adj} & 1.00 & 4.064 & 0.4474 / 0.3988 & 0.5317 / 0.5306 & 56.40$\pm$0.21 & 64.06$\pm$0.49 & 25.77$\pm$1.85 \\
+ & \texttt{logit-adj} & 0.75 & 2.345 & 0.4474 / \textbf{0.5185} & 0.5317 / \textbf{0.6534} & 55.10$\pm$0.47 & 63.67$\pm$0.59 & 20.80$\pm$0.74 \\
+ & \texttt{logit-adj} & 0.50 & 1.073 & 0.4474 / \textbf{0.6272} & 0.5317 / \textbf{0.7517} & 54.14$\pm$0.41 & 64.48$\pm$0.65 & 12.78$\pm$1.57 \\
+ & \texttt{logit-adj} & 0.30 & 0.397 & 0.4474 / \textbf{0.6995} & 0.5317 / \textbf{0.8238} & 52.73$\pm$0.23 & 64.25$\pm$0.24 & 6.63$\pm$1.48 \\
+\bottomrule
+\end{tabular}
+\end{table*}

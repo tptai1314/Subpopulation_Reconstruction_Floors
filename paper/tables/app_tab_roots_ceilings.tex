@@ -1,0 +1,33 @@
+% Auto-generated from results/step1_tabular/test2_all.csv and audit caches via m10_core.py
+\begin{table}[ht]
+\centering
+\caption{Exact zero-participation certificates ($q_g=0$), calibrated noise multipliers $\sigma$, relative bisection roots $r^\star=q_g^\star/q_0$, numerical residuals $f_g(r^\star q_0)-\tau$, and signed gaps at the evaluated grid point $r_{\mathrm{train}}$ across all benchmarks (computed on unrounded audit grids; tol $\le 10^{-12}$ where interior). For CelebA \texttt{Bald}, LPIPS reference / $r=0.75$ indices are also verified directly from cache: $0.8079/0.8215$ ($+0.0136$) at $\varepsilon=4$, $0.7212/0.7680$ ($+0.0468$) at $\varepsilon=8$, and $0.5732/0.6587$ ($+0.0854$) at $\varepsilon=16$.}
+\label{tab:app_roots_ceilings}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Benchmark (Target vs.\ Ref) & $\varepsilon$ & $\sigma$ & $\underline L_{\mathrm{ref}}$ & $\underline L_g(0)$ & Blk & $\tau=\widehat\rho_{\mathrm{ref}}$ & $\widehat\rho_g(0)$ & $r^\star$ & Resid & Gap@$r_{\mathrm{tr}}$ \\
+\midrule
+synthetic (MinB\_LowRank) & 4 & 1.6559 & 2.738 & 1.594 & Y & 0.682 & 0.638 & unatt. & --- & -0.098@0.75 \\
+synthetic (MinB\_LowRank) & 8 & 1.0804 & 2.380 & 1.594 & Y & 0.593 & 0.638 & (0.30,0.50) & --- & +0.019@0.30 \\
+synthetic (MinB\_LowRank) & 16 & 0.7690 & 1.364 & 1.594 & N & 0.340 & 0.638 & (0.75,1.00) & --- & -0.018@0.75 \\
+acs\_race (Asian\_RAC6) & 4 & 1.6559 & 1.522 & 1.709 & N & 0.538 & 0.613 & (0.75,1.00) & --- & +0.018@0.75 \\
+acs\_race (Asian\_RAC6) & 8 & 1.0804 & 1.170 & 1.709 & N & 0.413 & 0.613 & (0.75,1.00) & --- & +0.061@0.75 \\
+acs\_race (Asian\_RAC6) & 16 & 0.7690 & 0.398 & 1.709 & N & 0.141 & 0.613 & (0.75,1.00) & --- & +0.153@0.75 \\
+acs\_race\_sex (Asian\_M) & 4 & 1.6559 & 1.364 & 1.581 & N & 0.491 & 0.579 & (0.75,1.00) & --- & +0.030@0.75 \\
+acs\_race\_sex (Asian\_M) & 8 & 1.0804 & 1.006 & 1.581 & N & 0.362 & 0.579 & (0.75,1.00) & --- & +0.079@0.75 \\
+acs\_race\_sex (Asian\_M) & 16 & 0.7690 & 0.137 & 1.581 & N & 0.050 & 0.579 & (0.75,1.00) & --- & +0.212@0.75 \\
+\midrule
+CIFAR-10 Pix (deer vs truck) & 8 & 1.2545 & 2312.8 & 2303.9 & Y & 0.6499 & 0.7569 & 0.7280 & +1.7e-13 & -0.0056@0.75 \\
+CIFAR-10 Pix (deer vs truck) & 16 & 0.8950 & 1592.1 & 2303.9 & N & 0.4474 & 0.7569 & 0.8885 & +8.7e-14 & +0.0711@0.75 \\
+\midrule
+CelebA Pix (Bald) & 4 & 1.3269 & 5428.0 & 5840.5 & N & 0.6994 & 0.7451 & 0.7976 & +2.0e-14 & +0.0048@0.75 \\
+CelebA Pix (Bald) & 8 & 0.9167 & 4803.1 & 5840.5 & N & 0.6189 & 0.7451 & 0.9009 & +1.3e-14 & +0.0333@0.75 \\
+CelebA Pix (Bald) & 16 & 0.6851 & 3539.4 & 5840.5 & N & 0.4561 & 0.7451 & 0.9639 & +1.3e-13 & +0.0877@0.75 \\
+CelebA Pix (Fem.\_Old) & 4 & 1.3269 & 5392.2 & 5554.1 & N & 0.7072 & 0.7782 & 1.000 (met) & --- & +0.0306@0.75 \\
+CelebA Pix (Fem.\_Old) & 8 & 0.9167 & 4782.5 & 5554.1 & N & 0.6272 & 0.7782 & 1.000 (met) & --- & +0.0585@0.75 \\
+CelebA Pix (Fem.\_Old) & 16 & 0.6851 & 3515.2 & 5554.1 & N & 0.4610 & 0.7782 & 1.000 (met) & --- & +0.1179@0.75 \\
+\bottomrule
+\end{tabular}
+\end{table}

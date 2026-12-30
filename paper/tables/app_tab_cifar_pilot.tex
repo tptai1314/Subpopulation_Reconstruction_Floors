@@ -1,0 +1,31 @@
+% Auto-generated from results/step2_cifar10_pilot/cifar10_step2b_pareto.csv
+\begin{table}[ht]
+\centering
+\caption{Separate Step~2B 1-seed CIFAR-10 pilot ($16$ independent runs, fixed EMA $0.999$, sum of unrounded runtimes $63{,}993.9$\,s $\approx 17.78$\,h on L4; sum of integer-rounded column entries $63{,}993$\,s; strictly disjoint from the $30$ Step~3A 3-seed runs in Table~\ref{tab:cifar10_3seed}) comparing \texttt{plain} subsampling against \texttt{logit-adj} (CSV label \texttt{reweight}) across $\varepsilon\in\{8,16\}$.}
+\label{tab:app_cifar_pilot}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+$\varepsilon$ & Policy & $r$ & $\gamma_{\min}$ & $\widehat\rho_{\min}^{\mathrm{pix}}$ & $\widehat\rho_{\min}^{\mathrm{lpips}}$ & Acc\textsubscript{All} (\%) & Acc\textsubscript{Maj} (\%) & Acc\textsubscript{Min} (\%) & Time (s) \\
+\midrule
+8 & \texttt{plain} & 1.00 & 1.584 & 0.5846 & 0.7081 & 49.07 & 59.27 & 8.25 & 4525 \\
+ & \texttt{plain} & 0.75 & 0.900 & 0.6443 & 0.7704 & 47.27 & 58.25 & 3.35 & 3999 \\
+ & \texttt{plain} & 0.50 & 0.404 & 0.6987 & 0.8229 & 47.49 & 59.25 & 0.45 & 3937 \\
+ & \texttt{plain} & 0.30 & 0.147 & 0.7338 & 0.8535 & 48.21 & 60.21 & 0.20 & 3888 \\
+ & \texttt{logit-adj} & 1.00 & 1.584 & 0.5846 & 0.7081 & 52.25 & 59.72 & 22.35 & 4058 \\
+ & \texttt{logit-adj} & 0.75 & 0.900 & 0.6443 & 0.7704 & 49.75 & 57.40 & 19.15 & 3998 \\
+ & \texttt{logit-adj} & 0.50 & 0.404 & 0.6987 & 0.8229 & 48.56 & 57.81 & 11.55 & 3937 \\
+ & \texttt{logit-adj} & 0.30 & 0.147 & 0.7338 & 0.8535 & 48.25 & 58.88 & 5.75 & 3887 \\
+\midrule
+16 & \texttt{plain} & 1.00 & 4.064 & 0.3988 & 0.5306 & 54.32 & 64.76 & 12.55 & 4058 \\
+ & \texttt{plain} & 0.75 & 2.345 & 0.5185 & 0.6534 & 51.73 & 62.60 & 8.25 & 3998 \\
+ & \texttt{plain} & 0.50 & 1.073 & 0.6272 & 0.7517 & 52.16 & 65.19 & 0.05 & 3937 \\
+ & \texttt{plain} & 0.30 & 0.397 & 0.6995 & 0.8238 & 51.51 & 64.31 & 0.30 & 3888 \\
+ & \texttt{logit-adj} & 1.00 & 4.064 & 0.3988 & 0.5306 & 56.68 & 64.40 & 25.80 & 4058 \\
+ & \texttt{logit-adj} & 0.75 & 2.345 & 0.5185 & 0.6534 & 55.19 & 63.82 & 20.65 & 3999 \\
+ & \texttt{logit-adj} & 0.50 & 1.073 & 0.6272 & 0.7517 & 53.40 & 63.71 & 12.15 & 3938 \\
+ & \texttt{logit-adj} & 0.30 & 0.397 & 0.6995 & 0.8238 & 52.56 & 64.09 & 6.45 & 3888 \\
+\bottomrule
+\end{tabular}
+\end{table}

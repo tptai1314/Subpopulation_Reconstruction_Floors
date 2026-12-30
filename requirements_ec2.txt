@@ -1,6 +1,0 @@
-numpy>=1.24
-scipy>=1.10
-torch>=2.1
-torchvision>=0.16
-opacus>=1.4.0
-lpips>=0.1.4

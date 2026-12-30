@@ -1,0 +1,251 @@
+{
+  "schema_version": "1.0",
+  "methods": [
+    {
+      "method_id": "M001",
+      "name": "Step 1 Tabular MoM Subgroup Audit (Synthetic d=16, ACSIncome-CA 2024 Race & Race x Sex)",
+      "analysis_intent": "confirmatory",
+      "protocol_status": "prespecified",
+      "outcome_ids": ["O001", "O002"]
+    },
+    {
+      "method_id": "M002",
+      "name": "Step 2A/3A CIFAR-10 Pixel (m=3072) & Exact LPIPS (m=32768) Audit, Tax Curve & Multi-Step Attacks",
+      "analysis_intent": "confirmatory",
+      "protocol_status": "prespecified",
+      "outcome_ids": ["O003", "O004"]
+    },
+    {
+      "method_id": "M003",
+      "name": "Step 3A CIFAR-10 3-Seed WRN-16-4 GN Equalisation (Plain vs Logit-Adjusted DP-SGD)",
+      "analysis_intent": "confirmatory",
+      "protocol_status": "prespecified",
+      "outcome_ids": ["O005"]
+    },
+    {
+      "method_id": "M004",
+      "name": "Step 3B CelebA 64x64 Identity-Disjoint Audit (202,599 faces / 10,176 celeb_id, Pixel & LPIPS)",
+      "analysis_intent": "confirmatory",
+      "protocol_status": "prespecified",
+      "outcome_ids": ["O006"]
+    },
+    {
+      "method_id": "M005",
+      "name": "Step 3C CelebA 64x64 144-Run ResNet-18-GN-W32 Smiling Equalisation (Plain vs Asymmetric Clipping)",
+      "analysis_intent": "confirmatory",
+      "protocol_status": "prespecified",
+      "outcome_ids": ["O007"]
+    }
+  ],
+  "numeric_facts": [
+    {
+      "fact_id": "N001",
+      "concept": "Synthetic d=16 POPULATION abs_lb at gamma=0.5",
+      "section": "introduction",
+      "analysis_set": "test1_synthetic.csv gamma=0.5",
+      "value": 2.551,
+      "unit": "RMSE",
+      "sample_size": 1500,
+      "numerator": null,
+      "denominator": null,
+      "evidence_ids": ["E001"]
+    },
+    {
+      "fact_id": "N002",
+      "concept": "Synthetic d=16 POPULATION abs_lb at gamma=0.5",
+      "section": "experiments",
+      "analysis_set": "test1_synthetic.csv gamma=0.5",
+      "value": 2.551,
+      "unit": "RMSE",
+      "sample_size": 1500,
+      "numerator": null,
+      "denominator": null,
+      "evidence_ids": ["E001"]
+    },
+    {
+      "fact_id": "N003",
+      "concept": "Synthetic d=16 MinA_TightScale attack RMSE at gamma=0.5",
+      "section": "introduction",
+      "analysis_set": "test1_synthetic.csv gamma=0.5",
+      "value": 1.973,
+      "unit": "RMSE",
+      "sample_size": 1500,
+      "numerator": null,
+      "denominator": null,
+      "evidence_ids": ["E001"]
+    },
+    {
+      "fact_id": "N004",
+      "concept": "Synthetic d=16 MinA_TightScale attack RMSE at gamma=0.5",
+      "section": "experiments",
+      "analysis_set": "test1_synthetic.csv gamma=0.5",
+      "value": 1.973,
+      "unit": "RMSE",
+      "sample_size": 1500,
+      "numerator": null,
+      "denominator": null,
+      "evidence_ids": ["E001"]
+    },
+    {
+      "fact_id": "N005",
+      "concept": "ACSIncome-CA 2024 filtered sample size",
+      "section": "abstract",
+      "analysis_set": "ACSIncome-CA 2024 PUMS",
+      "value": 203591,
+      "unit": "records",
+      "sample_size": 203591,
+      "numerator": null,
+      "denominator": null,
+      "evidence_ids": ["E002"]
+    },
+    {
+      "fact_id": "N006",
+      "concept": "ACSIncome-CA 2024 filtered sample size",
+      "section": "experiments",
+      "analysis_set": "ACSIncome-CA 2024 PUMS",
+      "value": 203591,
+      "unit": "records",
+      "sample_size": 203591,
+      "numerator": null,
+      "denominator": null,
+      "evidence_ids": ["E002"]
+    },
+    {
+      "fact_id": "N007",
+      "concept": "CIFAR-10 3-seed reweight q=0.75 Acc_Min at eps=8",
+      "section": "experiments",
+      "analysis_set": "cifar10_step3a_3seed_summary.csv eps=8",
+      "value": 20.22,
+      "unit": "percent",
+      "sample_size": 3,
+      "numerator": null,
+      "denominator": null,
+      "evidence_ids": ["E005"]
+    },
+    {
+      "fact_id": "N008",
+      "concept": "CIFAR-10 3-seed reweight q=0.75 Acc_Min at eps=8",
+      "section": "table_2",
+      "analysis_set": "cifar10_step3a_3seed_summary.csv eps=8",
+      "value": 20.22,
+      "unit": "percent",
+      "sample_size": 3,
+      "numerator": null,
+      "denominator": null,
+      "evidence_ids": ["E005"]
+    },
+    {
+      "fact_id": "N009",
+      "concept": "CelebA total GPU runs in Step 3C",
+      "section": "abstract",
+      "analysis_set": "celeba_step3c_*_raw.csv",
+      "value": 144,
+      "unit": "runs",
+      "sample_size": 144,
+      "numerator": null,
+      "denominator": null,
+      "evidence_ids": ["E008"]
+    },
+    {
+      "fact_id": "N010",
+      "concept": "CelebA total GPU runs in Step 3C",
+      "section": "experiments",
+      "analysis_set": "celeba_step3c_*_raw.csv",
+      "value": 144,
+      "unit": "runs",
+      "sample_size": 144,
+      "numerator": null,
+      "denominator": null,
+      "evidence_ids": ["E008"]
+    },
+    {
+      "fact_id": "N011",
+      "concept": "CelebA attr_minority plain q=0.75 Acc_Min at eps=16",
+      "section": "experiments",
+      "analysis_set": "celeba_step3c_attr_minority_smiling_summary.csv eps=16",
+      "value": 83.37,
+      "unit": "percent",
+      "sample_size": 3,
+      "numerator": null,
+      "denominator": null,
+      "evidence_ids": ["E009"]
+    },
+    {
+      "fact_id": "N012",
+      "concept": "CelebA attr_minority plain q=0.75 Acc_Min at eps=16",
+      "section": "table_4",
+      "analysis_set": "celeba_step3c_attr_minority_smiling_summary.csv eps=16",
+      "value": 83.37,
+      "unit": "percent",
+      "sample_size": 3,
+      "numerator": null,
+      "denominator": null,
+      "evidence_ids": ["E009"]
+    }
+  ],
+  "results": [
+    {
+      "result_id": "R001",
+      "method_id": "M001",
+      "outcome_id": "O001",
+      "analysis_intent": "confirmatory",
+      "sample_size": 45,
+      "reported_sections": ["introduction", "experiments", "table_1"],
+      "evidence_ids": ["E001", "E002"]
+    },
+    {
+      "result_id": "R002",
+      "method_id": "M001",
+      "outcome_id": "O002",
+      "analysis_intent": "confirmatory",
+      "sample_size": 270,
+      "reported_sections": ["experiments", "appendix_exp"],
+      "evidence_ids": ["E003"]
+    },
+    {
+      "result_id": "R003",
+      "method_id": "M002",
+      "outcome_id": "O003",
+      "analysis_intent": "confirmatory",
+      "sample_size": 60,
+      "reported_sections": ["experiments", "appendix_exp"],
+      "evidence_ids": ["E004"]
+    },
+    {
+      "result_id": "R004",
+      "method_id": "M002",
+      "outcome_id": "O004",
+      "analysis_intent": "confirmatory",
+      "sample_size": 90,
+      "reported_sections": ["experiments", "figure_2"],
+      "evidence_ids": ["E006"]
+    },
+    {
+      "result_id": "R005",
+      "method_id": "M003",
+      "outcome_id": "O005",
+      "analysis_intent": "confirmatory",
+      "sample_size": 30,
+      "reported_sections": ["abstract", "experiments", "table_2", "figure_3"],
+      "evidence_ids": ["E005"]
+    },
+    {
+      "result_id": "R006",
+      "method_id": "M004",
+      "outcome_id": "O006",
+      "analysis_intent": "confirmatory",
+      "sample_size": 80,
+      "reported_sections": ["experiments", "table_3"],
+      "evidence_ids": ["E007"]
+    },
+    {
+      "result_id": "R007",
+      "method_id": "M005",
+      "outcome_id": "O007",
+      "analysis_intent": "confirmatory",
+      "sample_size": 144,
+      "reported_sections": ["abstract", "experiments", "table_4", "figure_4", "appendix_exp"],
+      "evidence_ids": ["E009", "E010"]
+    }
+  ]
+}

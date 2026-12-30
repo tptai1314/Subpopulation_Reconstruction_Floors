@@ -1,0 +1,48 @@
+% Auto-generated from results/step3a_cifar10/cifar10_step3a_multistep_attacks.csv
+\begin{table}[ht]
+\centering
+\caption{Complete CIFAR-10 single-step ($q=1,T=1$) vs.\ multi-step ($q=0.02,T=100$) simulated posterior-decoder RMSE across all 10 classes and all three budgets $\gamma\in\{2.0,5.0,8.0\}$\,bits ($n_{\mathrm{targ}}=100$/class; 60 modality$\times$class$\times\gamma$ cells $\times 2$ channels $=120$ decoder evaluations). Every displayed RMSE estimate lies above its corresponding subgroup bound.}
+\label{tab:app_cifar_multistep}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Pixel ($m=3{,}072$)} & \multicolumn{3}{c}{LPIPS ($m=32{,}768$)} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8}
+$\gamma$ & Class & $\underline L_g$ & Atk-1 & Atk-100 & $\underline L_g$ & Atk-1 & Atk-100 \\
+\midrule
+2.0 & airplane & 1927.3 & 3091.6 & 3261.6 & 0.3328 & 0.4839 & 0.4922 \\
+ & automobile & 2218.0 & 3307.4 & 3529.5 & 0.3192 & 0.4653 & 0.4746 \\
+ & bird & 1818.9 & 3077.8 & 3188.6 & 0.3319 & 0.4824 & 0.4975 \\
+ & cat & 2116.4 & 3258.5 & 3364.6 & 0.3284 & 0.4776 & 0.4864 \\
+ & deer & 1670.8 & 2709.7 & 2997.3 & 0.3241 & 0.4697 & 0.4781 \\
+ & dog & 2076.0 & 3216.4 & 3319.5 & 0.3180 & 0.4603 & 0.4738 \\
+ & frog & 1746.3 & 2916.5 & 3195.9 & 0.3138 & 0.4614 & 0.4690 \\
+ & horse & 2080.0 & 3084.5 & 3241.8 & 0.3153 & 0.4515 & 0.4610 \\
+ & ship & 1866.4 & 3173.5 & 3383.2 & 0.3295 & 0.4831 & 0.4931 \\
+ & truck & 2191.0 & 3217.5 & 3417.2 & 0.3190 & 0.4690 & 0.4782 \\
+\midrule
+5.0 & airplane & 1197.8 & 2821.3 & 3101.7 & 0.2233 & 0.4801 & 0.4927 \\
+ & automobile & 1410.2 & 3130.5 & 3492.5 & 0.2128 & 0.4614 & 0.4759 \\
+ & bird & 1123.8 & 2858.5 & 3085.9 & 0.2239 & 0.4843 & 0.5076 \\
+ & cat & 1324.4 & 3079.4 & 3312.7 & 0.2229 & 0.4793 & 0.4968 \\
+ & deer & 1034.2 & 2531.0 & 2930.3 & 0.2179 & 0.4689 & 0.4853 \\
+ & dog & 1310.4 & 3065.0 & 3287.6 & 0.2153 & 0.4614 & 0.4824 \\
+ & frog & 1094.9 & 2714.0 & 3088.6 & 0.2102 & 0.4623 & 0.4769 \\
+ & horse & 1305.8 & 2950.4 & 3209.8 & 0.2143 & 0.4529 & 0.4684 \\
+ & ship & 1163.9 & 2941.5 & 3274.6 & 0.2212 & 0.4813 & 0.4997 \\
+ & truck & 1388.4 & 3070.1 & 3457.6 & 0.2147 & 0.4666 & 0.4827 \\
+\midrule
+8.0 & airplane & 554.5 & 2702.0 & 2992.6 & 0.1113 & 0.4816 & 0.4867 \\
+ & automobile & 651.8 & 3080.3 & 3444.3 & 0.1066 & 0.4657 & 0.4771 \\
+ & bird & 515.8 & 2765.9 & 3033.0 & 0.1116 & 0.4900 & 0.5132 \\
+ & cat & 610.0 & 3013.5 & 3265.8 & 0.1103 & 0.4904 & 0.5027 \\
+ & deer & 478.3 & 2486.7 & 2896.0 & 0.1089 & 0.4750 & 0.4891 \\
+ & dog & 606.4 & 3006.1 & 3252.0 & 0.1066 & 0.4721 & 0.4848 \\
+ & frog & 510.5 & 2636.1 & 2994.0 & 0.1052 & 0.4683 & 0.4810 \\
+ & horse & 599.2 & 2934.8 & 3191.7 & 0.1057 & 0.4592 & 0.4717 \\
+ & ship & 538.1 & 2850.0 & 3173.8 & 0.1109 & 0.4869 & 0.5037 \\
+ & truck & 635.0 & 3043.6 & 3449.9 & 0.1072 & 0.4739 & 0.4846 \\
+\bottomrule
+\end{tabular}
+\end{table}

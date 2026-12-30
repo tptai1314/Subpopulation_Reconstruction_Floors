@@ -1,29 +1,32 @@
-# Raw datasets (large / restricted redistribution)
+# Raw datasets & archives (large / restricted redistribution)
 data/
 psam_p06.csv
 *.zip
+*.npz
+!results/**/splits_*.npz
 
-# Python cache & virtual environments
+# Python caches & virtual environments
 __pycache__/
 *.pyc
 *.pyo
 .venv/
 venv/
 .pytest_cache/
-results_step2_smoke/
+
+# Smoke test outputs & logs
+results_step*_smoke/
 *.log
 
-# Third-party reference papers, screenshots & local backups
+# Third-party reference papers, local scratch reports & internal review notes
 Reference_Papers/
-paper/reference_figures/
-paper/figure_previews/
-paper/_backup/
+docs/M10_All_Experimental_Data_Report.pdf
+docs/M10_Step3_Full_Report.pdf
+PATCH_SRFDP_*.md
+SCIENCE_SRFDP_*.md
+docs/PATCH_SRFDP_*.md
+docs/SCIENCE_SRFDP_*.md
 
-# Keep all local PDFs ignored except the latest Step 1 report PDF
-*.pdf
-!M10_Step1_ACS2024_Report.pdf
-
-# LaTeX build artifacts
+# LaTeX intermediate build artifacts (keep paper/main.pdf and paper/figures/*.pdf)
 paper/*.aux
 paper/*.bbl
 paper/*.blg

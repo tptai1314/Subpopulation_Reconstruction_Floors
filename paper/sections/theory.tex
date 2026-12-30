@@ -1,59 +1,98 @@
 \section{Theoretical Analysis}\label{sec:theory}
-\begin{assumption}[Mechanism]\label{ass:mech}
-At each of $T$ steps, conditionally on the previous released state, each row is sampled independently with its predetermined probability $q_g$. Each selected row contributes a vector of norm at most $C>0$, computed from that row and the state. Independent Gaussian noise of covariance $\sigma^2 C^2 I$ is added to the sum. Normalization uses a public constant. Only post-processing of these noisy sums and independent initialization is released. Rates, noise and the schedule are fixed using public inputs.
-\end{assumption}
 
-For integer $\alpha\geq2$, let $a_\alpha(q,\sigma)$ denote the sampled Gaussian Rényi charge. Writing $J\sim\mathrm{Binomial}(\alpha,q)$ gives a compact form \citep{mironovsgm}
-\begin{equation}
- a_\alpha(q,\sigma)=\frac{\log\mathbb E\exp\{J(J-1)/(2\sigma^2)\}}{\alpha-1}.
- \label{eq:moment}
+Consider a single $T$-step DP-SGD release $\Theta=\theta_{0:T}$ with independent record-level group-aware Poisson subsampling rates $q=(q_h)_{h\in\mathcal{G}}\in[0,1]^{|\mathcal{G}|}$, per-record $\ell_2$-clipping norm $C>0$ (applied after averaging augmentation views of a single record), additive isotropic Gaussian noise of standard deviation $\sigma C$ on each step's gradient sum, public step-size/normalization constants, data-independent initialization, and no release of batch-selection indicators. Complete proofs appear in Appendix~\ref{app:proofs}; all information and entropy quantities in the reconstruction bounds are measured in bits.
+
+\subsection{Group-Specific Leakage Bound under One Shared Accountant}
+
+\begin{lemma}[Shared record-level DP bound and monotone leakage upper bound]\label{lem:group_leakage}
+Under record-level add/remove adjacency for one release of $\Theta=\theta_{0:T}$ with the mechanism above and public rates $q=(q_h)_{h\in\mathcal{G}}$, $\Theta$ satisfies $(\varepsilon(q_{\max},\sigma,T,\delta),\delta)$-DP under the Poisson-subsampled Gaussian accountant, where $q_{\max}:=\max_{h\in\mathcal{G}} q_h$. Conditionally on $G_i=g$ and auxiliary information $S$ (containing all other training records), the conditional mutual information satisfies $I(X_i;\Theta\mid S,G_i=g)\le \gamma_g(q_g,\sigma,T)$, where
+\begin{equation}\label{eq:gamma_group}
+\begin{aligned}
+  \gamma_g(q_g,\sigma,T) &:= \frac{T}{\ln 2}\,D_{\mathrm{KL}}\!\Big((1-q_g)\mathcal{N}(0,\sigma^2) \\
+  &\qquad\quad + q_g\mathcal{N}(1,\sigma^2)\,\Big\|\,\mathcal{N}(0,\sigma^2)\Big),
+\end{aligned}
 \end{equation}
-The terms use natural logs. We use orders $\mathcal A=\{2,\ldots,32\}$ for the reported numerical accountant.
-
-\begin{lemma}[A common release and group-specific information caps]\label{lem:ledger}
-Under Assumptions~\ref{ass:source}--\ref{ass:mech}, set
-\begin{align}
- k_g&=T\min\{a_2(q_g,\sigma),q_g/(2\sigma^2)\},
- \label{eq:k}\\
- e(q)&=\min_{\alpha\in\mathcal A}\left\{T a_\alpha(q,\sigma)
-             +\frac{\log(1/\delta)}{\alpha-1}\right\}. \label{eq:eps}
-\end{align}
-For $0<\delta<1$, the release is $(e(\max_g q_g),\delta)$-DP under addition or removal of one record. For every positive-mass group, $I(X;Y,B\mid G=g)\leq k_g$.
+with $D_{\mathrm{KL}}$ evaluated in nats and converted to bits by dividing by $\ln 2$. For fixed $\sigma>0$ and $T\ge 1$, the upper bound $q_g\mapsto\gamma_g(q_g,\sigma,T)$ is continuous and strictly increasing on $[0,1]$, with $\gamma_g(0,\sigma,T)=0$.
 \end{lemma}
-\emph{Proof sketch.} At fixed history and fixed non-target sampled sum the target contributes a Bernoulli mixture of an unshifted and a shifted Gaussian. Its shift has standardized length at most $1/\sigma$. The two-direction sampled Gaussian bound applies to each neighboring pair. For the information claim only the forward divergence to the absent-target channel is needed. The KL chain rule sums its one-step costs. Averaging over target values subtracts a nonnegative KL term from this sum (Appendix~\ref{app:proof}). The charge for group $g$ thus uses its own sampling rate without a factor $1/\pi_g$.
 
-\begin{theorem}[Conditional distortion floor]\label{thm:floor}
-Under the two assumptions, every informed decoder obeys
-\begin{equation}
- L_g(A)\ \geq\ \mathcal D_{P_g}(k_g)
- \qquad (g\in\mathcal G).
- \label{eq:floor}
+\paragraph{Operational scope.}
+For fixed $T,\sigma,C$ and public sampling rates, decreasing $q_g$ strictly decreases the \emph{upper bound} $\gamma_g$ in \eqref{eq:gamma_group}; the actual mutual information can remain constant (e.g., if the target's gradient is identically zero). The record-level add/remove DP bound for one release depends on $q_{\max}$ and remains unchanged whenever at least one other group retains $q_0=q_{\max}$. The resulting certified floor is nondecreasing as $q_g$ decreases and may remain at zero. Note that this single-release guarantee protects training records in $D_{\mathrm{train}}$; multiple releases require composition, and separate audit records in $D_\perp, D_{\mathrm{est}}$ are outside $D_{\mathrm{train}}$.
+
+\subsection{Connecting Mutual Information to Conditional Reconstruction Floors}
+
+Fix a pre-specified grid $\mathcal{G}_{\mathrm{grid}}$ of cells $j=(k_j,\nu_j^2)$ with $k_j\mid m$, an orthogonal rotation $U_g\in O(m)$ fixed on $D_\perp$, block projections $\Pi_{g,b}:=\sqrt{N_{k_j}}P_b U_g$ ($N_{k_j}=m/k_j$, satisfying $N_{k_j}^{-1}\sum_{b=1}^{N_{k_j}}\Pi_{g,b}^\top\Pi_{g,b}=I_m$), and dither bandwidth $s_j>0$. Denote the block-averaged Gaussian-dithered differential entropy (in bits) at bandwidth $s_j$ by $\bar h_{U_g}(k_j,s_j):=\frac{1}{N_{k_j}}\sum_{b=1}^{N_{k_j}} h_2(\Pi_{g,b}Z_i+\xi_b\mid G_i=g)$, where $\xi_b\sim\mathcal{N}(0,s_j^2 I_{k_j})$ is independent of all other variables.
+
+\begin{lemma}[Conditional-source entropy-to-RMSE converse]\label{lem:converse}
+Condition on the fixed public audit design and assume $X_i\perp S\mid G_i$ with $V_g=\mathrm{tr}\,\Sigma_g<\infty$. Then for every group $g$ with $P(G_i=g)>0$, the chain rule and Lemma~\ref{lem:group_leakage} yield
+\begin{equation}\label{eq:chain_mi}
+\begin{aligned}
+  I(X_i;S,\Theta\mid G_i=g) &= I(X_i;S\mid G_i=g) \\
+  &\quad + I(X_i;\Theta\mid S,G_i=g) \le \gamma_g.
+\end{aligned}
 \end{equation}
-For a pooled adversary without the group label, $\mathcal D_P(\max_g k_g)$ is a valid baseline. For an informed adversary the mixed risk is at least $\sum_g\pi_g\mathcal D_{P_g}(k_g)$.
+Consequently, for every decoder $\widehat Z=\mathcal{A}(S,\Theta,G_i=g)$ and every cell $j=(k_j,\nu_j^2)\in\mathcal{G}_{\mathrm{grid}}$ with matched bandwidth $s_j>0$,
+\begin{equation}\label{eq:ideal_floors}
+\begin{aligned}
+  R_g(\mathcal{A};M) \;\ge\; L_g(\gamma_g) &:= \max_{j\in\mathcal{G}_{\mathrm{grid}}}
+    \Big(\tfrac{k_j}{2\pi e}\,2^{2(\bar h_{U_g}(k_j,s_j)-\gamma_g)/k_j} \\
+  &\qquad\qquad\quad - k_j s_j^2\Big)_+^{1/2}.
+\end{aligned}
+\end{equation}
+In particular, setting $s_j=\nu_j\sqrt{\widehat V_g/k_j}$ (so $k_j s_j^2 = \nu_j^2 \widehat V_g$) on the simultaneous confidence event $\bar h_{\mathrm{LB},g}(k_j,s_j)\le \bar h_{U_g}(k_j,s_j)$ for all $j\in\mathcal{G}_{\mathrm{grid}}$ (Proposition~\ref{prop:mom_lcb}) yields the certified lower bound on expected RMSE:
+\begin{equation}\label{eq:cert_floors}
+\begin{aligned}
+  R_g(\mathcal{A};M) \;\ge\; \underline L_g(\gamma_g) &:= \max_{j\in\mathcal{G}_{\mathrm{grid}}}
+    \Big(\tfrac{k_j}{2\pi e}\,2^{2(\bar h_{\mathrm{LB},g}(k_j,s_j)-\gamma_g)/k_j} \\
+  &\qquad\qquad\quad - \nu_j^2\widehat V_g\Big)_+^{1/2},
+\end{aligned}
+\end{equation}
+with calibration-normalized index $\widehat\rho_g(\gamma_g):=\underline L_g(\gamma_g)/\widehat S_g$ for $\widehat S_g>0$.
+\end{lemma}
+
+As a sanity check, for a constant release ($\gamma_g=0$), a 1D standard Gaussian source ($m=k=1, V_g=1$), and $s_j\to 0$, $\bar h_{U_g}(1,s_j)=\frac{1}{2}\log_2(2\pi e(1+s_j^2))$, so \eqref{eq:ideal_floors} evaluates identically to $1=S_g$.
+
+\subsection{Prior-Ceiling Limits and Relative Certificate Attainability}
+
+\begin{theorem}[Prior-ceiling limit and relative certificate attainability]\label{thm:prior_ceiling}
+Fix a group $g\in\mathcal{G}$, a fixed threshold $c>0$ and relative target $\tau>0$, and a shared DP-SGD release family with fixed $(\sigma,T,C)$ and uniform baseline rate $q_0\in(0,1]$ under the conditions of Lemmas~\ref{lem:group_leakage}--\ref{lem:converse}.
+\begin{enumerate}
+  \item \textbf{Population prior-mean limit.} The constant decoder $\mathcal{A}_0=\mathbb{E}[Z\mid G=g]$ has risk $R_g(\mathcal{A}_0;M)=S_g$ for every release mechanism $M$. Hence $R_g^\star(M)=\inf_{\mathcal{A}} R_g(\mathcal{A};M)\le S_g$; this inequality does not require $\mathcal{A}_0$ to minimize risk after observing the release. Thus $S_g<c$ rules out $R_g^\star(M)\ge c$ for any such mechanism.
+  \item \textbf{Certificate maximum at zero participation.} For a fixed audit (fixing $D_\perp, D_{\mathrm{est}}$ and $\mathcal{G}_{\mathrm{grid}}$) and schedule family $q_g\in[0,q_0]$,
+  \[
+    \max_{0\le q_g\le q_0}\underline L_g\big(\gamma_g(q_g,\sigma,T)\big) = \underline L_g(0).
+  \]
+  If $\underline L_g(0)<c$, no rate $q_g\in[0,q_0]$ in this family certifies $c$. (Note that a low finite-sample certificate $\underline L_g(0)<c$ rules out certification by this bound, not necessarily attainability by every mechanism unless $S_g<c$.)
+  \item \textbf{Attainability of a fixed relative target.} Assume $\widehat S_g>0$, let $f(q):=\widehat\rho_g(\gamma_g(q,\sigma,T))$, and suppose $f(q_0)<\tau$. Holding all other group rates at $q_0$ (preserving $q_{\max}=q_0$ and the single-release DP bound), there exists $q_g^\star\in[0,q_0)$ with $f(q_g^\star)=\tau$ if and only if $f(0)\ge\tau$. Whenever feasible, $q_g^\star$ can be bracketed to arbitrary tolerance by 1D bisection on $[0,q_0]$.
+\end{enumerate}
 \end{theorem}
-\emph{Proof sketch.} In the probability space conditional on $G=g$, information processing bounds $I(X;A)$ by Lemma~\ref{lem:ledger}. The decoder therefore induces a feasible kernel in \eqref{eq:rd}. For the pooled source, average the fixed-record divergence before applying the same argument. This is the conditional application of the source/channel decomposition of \citet{bourne}. A direct use of $I(X;Y\mid G)$ in every group would bound an average and could miss concentration of leakage in a single stratum.
 
-\begin{corollary}[Computable moment certificate]\label{cor:moment}
-If $\underline V_g\leq V_g$, one may report
-\begin{equation}
- F_g=[\underline V_g-k_g/2]_+ \ \leq\ \mathcal D_{P_g}(k_g).
- \label{eq:momentfloor}
-\end{equation}
-In particular $\mathcal D_{P_g}(0)=V_g$. For a binary scalar source of mean $p$, a stronger evaluation is explicit. Write $h$ for binary entropy in nats and let $u\in[0,1/2]$ solve $h(u)=[h(p)-k]_+$. Then $\mathcal D_P(k)=u(1-u)$ for squared error and real-valued reconstruction.
-\end{corollary}
-\emph{Proof sketch.} The reduction in squared error from observing the release is a posterior mean shift. Each coordinate shift is bounded by total variation, whose square is at most half the posterior-to-prior KL divergence. For the binary formula, conditional entropy is a concave function of the posterior Bernoulli variance. A two-point posterior attains the resulting converse in the source optimization. Its attaining channel need not be a DP-SGD release.
+With a fixed audit, including its realized Monte Carlo estimates, and $\widehat S_g>0$, the two requirements $\underline L_g\ge c$ and $\widehat\rho_g\ge\tau$ can be met together on $[0,q_0]$ exactly when $\underline L_g(0)\ge\max\{c,\tau\widehat S_g\}$. Exact simultaneous equality ($\underline L_g=\underline L_{g'}$ and $\widehat\rho_g=\widehat\rho_{g'}$ at positive floors) holds only when $\widehat S_g=\widehat S_{g'}$.
 
-\paragraph{Finite reference samples.}
-For $m$ independent pairs from $P_g$, the mean $U_g$ of $\ell(X,X')/2$ is unbiased for $V_g$. With $H$ simultaneous source/estimator entries and failure probability $\eta$, take
-\begin{equation}
- \underline V_g=\left[U_g-\sqrt{\log(H/\eta)/(8m)}\right]_+ .
- \label{eq:pair}
-\end{equation}
-This is a one-sided Hoeffding bound for variables in $[0,1/2]$ \citep{hoeffding}. It remains valid after searching schedules on the same estimates because the event constrains the source alone. Small groups can yield a zero certificate. Reporting the group size and the uncertainty deduction distinguishes that outcome from a genuinely concentrated prior.
+\subsection{Scale-Invariant Median-of-Means Certification}
 
-\input{sections/gap_study}
-\subsection{Feasibility of floor equalisation}
-\begin{proposition}[What equalisation guarantees]\label{prop:search}
-If the finite menu contains a feasible uniform design and every candidate uses \eqref{eq:eps}, Algorithm~\ref{alg:search} returns a design with the same accounting ceiling and expected work, a minimum reported floor at least the uniform minimum, and a spread at most the uniform spread. A requested tolerance $\tau\geq0$ is attained in the retained menu exactly when its smallest spread is at most $\tau$.
+Direct use of the single-shot Cantelli Monte Carlo margin $t_{\mathrm{MC}}=\sigma_{\mathrm{MC}}\sqrt{|\mathcal{G}_{\mathrm{grid}}|/\alpha_1-1}$ \citep{bourne} can collapse $\bar h_{\mathrm{LB},g}$ to zero on low-dimensional tabular data or small subpopulations where $N_k n_{\mathrm{est}}$ is small or $s_j\gg 1$. We tighten the Monte Carlo margin without adding distributional assumptions beyond the finite second moments required by \citet{goldfeld}.
+
+\begin{proposition}[Scale-invariant Median-of-Means entropy LCB]\label{prop:mom_lcb}
+Fix a single group $g$, representation $\Psi$, confidence budget $\alpha=\alpha_1+\alpha_2\in(0,1)$, calibration split $D_\perp$ (fixing $U_g$ and $s_j=\nu_j\sqrt{\widehat V_g/k_j}>0$ for all $j\in\mathcal{G}_{\mathrm{grid}}$), and an independent i.i.d.\ sample $D_{\mathrm{est}}=(x_1,\dots,x_{n_{\mathrm{est}}})\sim P_g$. For each cell $j=(k,\nu^2)\in\mathcal{G}_{\mathrm{grid}}$ with $k\mid m$ and block $b\in\{1,\dots,N_k\}$, set $y_{b,i}:=\Pi_{g,b}\Psi(x_i)$, $\hat m_b:=\frac{1}{n_{\mathrm{est}}}\sum_{i=1}^{n_{\mathrm{est}}}\|y_{b,i}\|_2^2$, and $r_b:=\hat m_b/s_j^2$.
+\begin{enumerate}
+  \item \textbf{Scale-invariant conditional variance bound.} For $Z_b\sim\hat f(\cdot;\Pi_{g,b}):=\frac{1}{n_{\mathrm{est}}}\sum_{i=1}^{n_{\mathrm{est}}}\phi_{s_j}(\cdot-y_{b,i})$,
+  \begin{equation}\label{eq:scale_opt_cmc}
+  \begin{aligned}
+    &\mathrm{Var}\!\big[-\log_2 \hat f(Z_b;\Pi_{g,b})\,\big|\,D_{\mathrm{est}},D_\perp\big]
+    \;\le\; \frac{c_{\mathrm{MC}}^\star(k,r_b)}{(\ln 2)^2}, \\
+    &c_{\mathrm{MC}}^\star(k,r_b) := 9k + 16r_b + 33\sqrt{k r_b} + 4\sqrt{6}\,k^{1/4}r_b^{3/4}.
+  \end{aligned}
+  \end{equation}
+  \item \textbf{Exponential-tail Median-of-Means LCB.} Let $M_{\mathrm{rep}}\ge 1$ be chosen deterministically from $(D_{\mathrm{est}},D_\perp,k,\nu^2)$, and let $B$ be the smallest odd integer satisfying $\Pr[\mathrm{Binomial}(B,1/4)\ge(B+1)/2]\le \alpha_1/|\mathcal{G}_{\mathrm{grid}}|$. Draw $B$ conditionally independent replicates $\hat h_{\mathrm{MC}}^{(1)},\dots,\hat h_{\mathrm{MC}}^{(B)}$, each averaging $M_{\mathrm{rep}}$ draws per block independently across $b=1,\dots,N_k$, and set
+  \begin{equation}\label{eq:mom_margin}
+  \begin{aligned}
+    \tilde h_{\mathrm{MC}} &:= \mathrm{median}\big(\hat h_{\mathrm{MC}}^{(1)},\dots,\hat h_{\mathrm{MC}}^{(B)}\big), \\
+    t_{\mathrm{MC}}^{\mathrm{MoM}} &:= \sqrt{\frac{3}{(\ln 2)^2 N_k^2 M_{\mathrm{rep}}}\sum_{b=1}^{N_k} c_{\mathrm{MC}}^\star(k,r_b)}.
+  \end{aligned}
+  \end{equation}
+  Combined with McDiarmid's sampling correction $t_{\mathrm{MD}}(n_{\mathrm{est}}):=H_b(1/n_{\mathrm{est}})\sqrt{\frac{n_{\mathrm{est}}}{2}\ln(|\mathcal{G}_{\mathrm{grid}}|/\alpha_2)}$, the lower bound $\bar h_{\mathrm{LB},g}(k,s_j):=\tilde h_{\mathrm{MC}}-t_{\mathrm{MC}}^{\mathrm{MoM}}-t_{\mathrm{MD}}(n_{\mathrm{est}})\le \bar h_{U_g}(k,s_j)$ holds simultaneously over all $j\in\mathcal{G}_{\mathrm{grid}}$ (and all $\gamma\ge 0$ evaluated from those same grid cells) with probability at least $1-\alpha$.
+\end{enumerate}
 \end{proposition}
-\emph{Proof sketch.} The uniform candidate survives the minimum-floor constraint. Comparing the selected spread with its spread proves the claim. An infeasible menu says nothing about unsearched policies. The conclusion concerns reported lower bounds. The realized risk ordering and validation accuracy can change independently.
+
+\paragraph{Monte Carlo scaling and coverage scope.}
+At $|\mathcal{G}_{\mathrm{grid}}|=30$ and $\alpha_1=0.025$ (threshold $0.000833$), the exact Binomial$(B,1/4)$ upper tail is $0.000951$ at $B=33$ and $0.000696$ at $B=35$, yielding $B=35$ (and $B=33$ when $|\mathcal{G}_{\mathrm{grid}}|=24$). At matched variance bound and target precision, the sample-factor ratio relative to single-shot Cantelli is $(30/0.025-1)/(3\cdot 35)\approx 11.42$ (which reflects Monte Carlo sample count, not measured GPU wall-clock speedup). For a fixed group, representation, estimation design, and grid, the $(1-\alpha)$ confidence event covers all grid cells and all leakage budgets $\gamma$ evaluated from those cells; simultaneous coverage across multiple groups, sample sizes, or representations would require an additional union bound over those families. Finally, $t_{\mathrm{MD}}(n_{\mathrm{est}})$ is the sampling correction in this certificate; observed changes in $\widehat\rho_g$ across $n_{\mathrm{est}}$ can also reflect changes in the plug-in estimate, the Monte Carlo margin, or the maximizing grid cell.

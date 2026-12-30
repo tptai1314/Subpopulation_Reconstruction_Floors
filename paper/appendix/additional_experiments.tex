@@ -1,35 +1,15 @@
-\section{Additional experiments and controls}\label{app:ablation}
-\subsection{Separating source dispersion from leakage}
-A reference estimator sees $n_g$ records from group $g$. With no access to a trained model it can estimate the amount of squared error remaining when the attacker knows only the group. To isolate that quantity, the estimator ablation uses zero information. In each trial we compute the pair statistic in \eqref{eq:pair}, and the all-pairs statistic
-\[
- U_g^{\rm all}=\frac{1}{n_g-1}\sum_{i=1}^{n_g}\ell(X_i,\bar X_g).
-\]
-The identity $\sum_{i<j}\|X_i-X_j\|^2=n_g\sum_i\|X_i-\bar X_g\|^2$ shows that it equals the average over all distinct unordered pairs of $\ell(X_i,X_j)/2$. In an independent sample this estimates the same $V_g$. Replacing one observation changes the average by at most $1/n_g$, since it appears in $n_g-1$ bounded pairs. The bounded-differences inequality therefore gives the lower endpoint $[U_g^{\rm all}-\sqrt{\log(H/\eta)/(2n_g)}]_+$. One can obtain the same exponential tail by exposing the observations in order, using the bounded range $1/n_g$ of each Doob increment and applying the conditional Hoeffding moment bound \citep[proof of Theorem~2]{hoeffding}. This conservative construction keeps the two statistics comparable under the same simultaneous coverage request.
+\section{Additional Experimental Results}\label{app:exp}
 
-Table~\ref{tab:abl} reports both procedures. Each trial uses two independent Bernoulli sources; the uncertainty correction allocates six entries (two estimators times two groups and a pooled prior). A smaller observed SD can accompany a more conservative lower endpoint. No empirical coverage rate from these trials would certify a different data-generating process.
+This appendix provides the archival tables generated directly from our verified CSVs and audit caches: all $54$ tabular configurations ($\times 5$ seeds $=270$ runs), exact zero-participation ceilings and numerical bisection roots with residuals across all benchmarks, CIFAR-10 10-class Pixel/LPIPS audits at $\gamma\in\{2.0,5.0\}$, the separate $16$-run 1-seed CIFAR-10 pilot, all $120$ CIFAR-10 single-step vs.\ multi-step simulated decoder checks across $\gamma\in\{2.0,5.0,8.0\}$, all $128$ CelebA simulated decoder checks across $\gamma\in\{0.5,2.0,5.0,8.0\}$, and all $48$ CelebA DP-SGD configurations ($144$ runs).
 
-\begin{table}[htbp]
-\centering\caption{\textbf{Small conditional variances are difficult to certify from a small reference sample.} Groups 1 and 2 have true variances $0.0099$ and $0.25$. Methods 1 and 2 use disjoint pairs and all pairs. Each line summarizes 100 independently simulated reference samples.}
-\label{tab:abl}
-% Source: code/results/ablation.csv, produced by code/ablation.py.
-\pgfplotstabletypeset[col sep=comma,columns={group,n,method,estimate,lower,sd},
-columns/group/.style={column name=Group},columns/n/.style={column name=$n_g$,int detect,1000 sep={,}},
-columns/method/.style={column name=Method},columns/estimate/.style={column name=Mean estimate},
-columns/lower/.style={column name=Mean lower endpoint},columns/sd/.style={column name=SD of endpoint},
-every head row/.style={before row=\toprule,after row=\midrule},every last row/.style={after row=\bottomrule},
-fixed,precision=5]{code/results/ablation.csv}
-\end{table}
-
-\paragraph{What can make a smaller group appear easier?}
-Two mechanisms are distinct. Its public prior may have smaller variance, or its reference sample may be too small to certify the variance that it has. The known-prior curves hold estimation error at zero. The ablation then holds the prior fixed and varies only the number of public samples. On benchmarks we would also compare both group estimates after thinning their public reference samples to the same size; repeat thinning with prespecified seeds. This changes the precision of the estimator while preserving the intended target law. Report the full-reference and matched-count calculations side by side.
-
-\paragraph{One-step synthetic model.}
-For the scalar DP-SGD control, initialize $\theta=0$ and use loss $(\theta-X)^2/2$. Each background row has response zero. A single clipped step gives $Y=S X+N$ with $S\sim\mathrm{Bernoulli}(0.2)$ and $N\sim\mathcal N(0,1.2^2)$ independent. The observer knows the background and uses the posterior mean for its group law. Each trial independently draws the synthetic bit, sampling flag and noise. No released parameter from a real model enters this calculation. The three seed means for each group are recorded in the data archive, independently of the variance-estimator ablation. The schedule's example-level accountant at $\delta=10^{-5}$ gives $\varepsilon\leq2.564$. This is a different experiment from the 100-step fixed-$\varepsilon$ allocation study.
-
-\paragraph{The population baseline under nonuniform sampling.}
-A pooled-source floor requires a cap valid for every type of target. We use the maximum group cap, then apply the same selected source-bound construction to the pooled reference set. A weighted average of conditional floors uses the group-informed attacker and is tabulated separately. If the public work weights differ from target prevalence, use the latter for risk aggregation and the former for expected sampling work. A weighted sum calculated with the design weights has the interpretation of a design-weighted descriptive statistic.
-
-\input{appendix/cifar_catalog}
-\paragraph{Reading the three displays.}
-Figure~\ref{fig:rq1} isolates the role of the prior, Figure~\ref{fig:rq2} reserves a comparison in common units within each benchmark and Figure~\ref{fig:rq3} traces the spread and minimum over the finite sampling menu. The latter evaluates an information certificate at a schedule; it does not require a realized training trajectory.
-\input{figures/pgfplots_results}
+\input{tables/app_tab_step1_test2}
+\clearpage
+\input{tables/app_tab_roots_ceilings}
+\input{tables/app_tab_cifar_test1}
+\clearpage
+\input{tables/app_tab_cifar_pilot}
+\input{tables/app_tab_cifar_multistep}
+\clearpage
+\input{tables/app_tab_celeba_test1_full}
+\clearpage
+\input{tables/app_tab_celeba_full_3c}

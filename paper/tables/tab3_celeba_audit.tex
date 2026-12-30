@@ -1,0 +1,27 @@
+% Auto-generated from results/step3b_celeba/celeba_test1_*.csv
+\begin{table*}[t]
+\centering
+\caption{CelebA $64{\times}64$ cross-split identity-disjoint subgroup audit at $\gamma=2.0$\,bits ($202{,}599$ images; $n_\perp=500$, $n_{\mathrm{est}}=1{,}600$, $n_{\mathrm{targ}}=100$ per group). Displayed Pixel decoder RMSE estimates for single-step ($q=1,T=1$) and multi-step ($q=0.02,T=100$) simulated channels lie above their corresponding subgroup bounds across all 128 decoder evaluations ($4$ groups $\times 2$ groupings $\times 2$ modalities $\times 4$ $\gamma$ $\times 2$ channels; full $\gamma\in\{0.5,2,5,8\}$ results in Appendix~\ref{app:exp}).}
+\label{tab:celeba_audit}
+\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+ & & \multicolumn{5}{c}{Pixel ($m=12{,}288$)} & \multicolumn{3}{c}{LPIPS ($m=32{,}768$)} \\
+\cmidrule(lr){3-7} \cmidrule(lr){8-10}
+Grouping & Group & $\widehat S_g$ & $\underline L_g$ & $\widehat\rho_g$ & Atk-1 & Atk-100 & $\widehat S_g$ & $\underline L_g$ & $\widehat\rho_g$ \\
+\midrule
+Attr-Min. & \textsc{Pooled} & 7794.3 & 4366.8 & 0.5603 & --- & --- & 0.3875 & 0.2563 & 0.6613 \\
+ & No\_Accessory & 7760.7 & 4311.7 & 0.5556 & 6858.2 & 7442.7 & 0.3855 & 0.2538 & 0.6585 \\
+ & Eyeglasses & 7708.6 & 4408.3 & 0.5719 & 7234.1 & 7830.3 & 0.3992 & 0.2642 & 0.6617 \\
+ & Wearing\_Hat & 8069.7 & 4711.3 & 0.5838 & 7539.5 & 8179.7 & 0.4183 & 0.2815 & 0.6730 \\
+ & Bald & 7838.8 & 4200.1 & 0.5358 & 6808.3 & 7245.9 & 0.4078 & 0.2658 & 0.6518 \\
+\midrule
+Male$\times$Young & \textsc{Pooled} & 7702.1 & 4361.5 & 0.5663 & --- & --- & 0.3882 & 0.2556 & 0.6584 \\
+ & Female\_Young & 7625.2 & 4302.4 & 0.5642 & 6810.7 & 7326.4 & 0.3804 & 0.2503 & 0.6579 \\
+ & Female\_Old & 7136.8 & 4076.2 & 0.5712 & 6671.3 & 7327.2 & 0.3667 & 0.2443 & 0.6662 \\
+ & Male\_Young & 7847.9 & 4351.4 & 0.5545 & 7216.4 & 7741.2 & 0.3843 & 0.2533 & 0.6592 \\
+ & Male\_Old & 7807.7 & 4321.0 & 0.5534 & 7200.8 & 8029.1 & 0.3909 & 0.2590 & 0.6626 \\
+\bottomrule
+\end{tabular}
+\end{table*}

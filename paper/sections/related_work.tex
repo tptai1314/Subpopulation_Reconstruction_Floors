@@ -1,6 +1,28 @@
 \section{Related Work}\label{sec:related}
-\paragraph{Which reconstruction event?}
-\citet{balle} formalize an adversary who knows every other training record. \citet{hayes} bound reconstruction success in DP-SGD at a specified tolerance. A single success probability does not determine expected squared error. Prior-specific results also cover bounded scores. For instance, applying Lemma~C.4 of \citet{kulynych} to one minus normalized loss yields a group floor equal to prior-only risk minus a total-variation privacy bound. \citet{cairney} use source entropy to bound reconstruction under zero-concentrated DP. We specialize the source-specific converse of \citet{bourne} and bound the conditional leakage of the shared training run when the target's inclusion probability depends on group membership.
 
-\paragraph{Which disparity?}
-\citet{bagdasaryan} measure group differences in the accuracy lost to private training. A classifier can have equal prediction accuracy across groups whose records differ in predictability. \citet{boenisch} choose sampling rates to meet individual privacy requirements. Here a schedule is evaluated by the spread and minimum of its certified group distortions at a common privacy budget. Appendix~\ref{app:literature} details the assumptions behind other relevant comparisons.
+\paragraph{Formal reconstruction bounds under DP.}
+Reconstruction lower bounds against informed adversaries knowing $n-1$ records were formalized by \citet{balle} and extended via R\'enyi DP and Fisher information \citep{hannun,guo}, hypothesis-testing trade-off functions \citep{kaissis,hayes}, multiple-hypothesis Fano bounds \citep{guo23}, PAC privacy \citep{xiao}, and unified adversary-aware frameworks \citep{kulynych,riess,swanberg,guerra,cairney}. \citet{bourne} linked DP-SGD mutual information bounds to finite-sample squared-error reconstruction lower bounds via Gaussian-dithered block entropy \citep{goldfeld}. Table~\ref{tab:positioning} positions our contributions relative to the four closest starting points.
+
+\begin{table}[t]
+\centering
+\caption{Scope of the present work relative to the closest starting points.}
+\label{tab:positioning}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{1.95cm}p{2.35cm}p{3.05cm}}
+\toprule
+Reference & Relevant starting point & Scope of the present work \\
+\midrule
+\citet{bourne} & Population reconstruction bounds via smoothed block entropy & Conditional source law, public group, auxiliary-information assumptions, and a fixed group reference \\
+\citet{goldfeld} & Entropy estimation under Gaussian smoothing & Rescaling of the cited variance bound, followed by a one-sided Median-of-Means correction \\
+\citet{boenisch} & Individualized sampling for privacy allocation & Feasibility of a specified reconstruction certificate under a common maximum sampling rate \\
+\citet{menon2021} & Logit adjustment for imbalanced classification & Measured accuracy trade-offs when combined with the reported group sampling schedules \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Disparate utility and privacy across subgroups.}
+\citet{bagdasaryan} showed that DP-SGD can degrade classification accuracy disproportionately on underrepresented groups, and \citet{ganev} observed disparate impacts in DP synthetic data. For privacy risk, \citet{medical} documented unequal membership-inference risks across medical-imaging subgroups. We instead study the attainability of a specified lower bound on expected reconstruction error for a fixed public grouping and release protocol; equal certificate values alone do not establish equal reconstruction risks.
+
+\paragraph{Privacy accounting and DP deep learning.}
+Tight DP-SGD accounting \citep{abadi} uses R\'enyi DP \citep{mironov,mironovsgm}, subsampling amplification \citep{balleamplify,wangsubsample}, Gaussian DP \citep{dong}, and numerical composition \citep{gopi,zhu}, with implementation caveats distinguishing Poisson subsampling from shuffling \citep{chua}. Individualized accounting tracks per-record privacy budgets via R\'enyi filters \citep{feldmanfilter}, per-example norms \citep{individual}, or individualized sampling rates \citep{boenisch}. Here we evaluate group-specific sampling rates $q_g\le q_0$ under one shared single-release record-level DP bound anchored at $q_{\max}=q_0$. For vision DP-SGD without BatchNorm leakage, we use Group Normalization \citep{wu2018gn}, augmentation multiplicity, exponential moving averaging \citep{de2022}, and Opacus per-sample gradients \citep{yousefpour2021opacus}.

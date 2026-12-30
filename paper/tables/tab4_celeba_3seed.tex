@@ -1,0 +1,35 @@
+% Auto-generated from results/step3c_celeba/celeba_step3c_*_summary.csv
+\begin{table*}[t]
+\centering
+\caption{CelebA $64{\times}64$ 3-seed \texttt{Smiling} classification (ResNet-18-GN-W32, 20 epochs, 144 runs total across 48 configurations, mean $\pm$ SD over seeds $\{0,1,2\}$). We compare uniform clipping (\texttt{plain}, $C_{\mathrm{maj}}=1.0$) against asymmetric clipping + group-conditional LA/LDAM (\texttt{asym-clip}, CSV label \texttt{reweight}, $C_{\mathrm{maj}}<1.0$) at $r\in\{1.00,0.75,0.30\}$ (all 48 configurations in Appendix Table~\ref{tab:app_celeba_full3c}). Across all 18 matched comparisons with $r<1$, uniform clipping achieves higher mean Acc\textsubscript{All} in 18/18 and higher mean Acc\textsubscript{Min} and Min\textsubscript{Bal} in 17/18 (exception: Female\_Old at $\varepsilon=16, r=0.30$). On Male$\times$Young, Female\_Old already exceeds the relative reference at $r=1.0$ (sweeping $r<1$ tests absolute-floor lifting and sensitivity).}
+\label{tab:celeba_3seed}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lllrrrrrrr}
+\toprule
+Grouping & $\varepsilon$ & $r=q_{\min}/q_0$ & $\widehat\rho_{\mathrm{ref}}^{\mathrm{pix}}$ / $\widehat\rho_{\min}^{\mathrm{pix}}$ & \multicolumn{3}{c}{Uniform clip ($C_{\mathrm{maj}}=1.0$)} & \multicolumn{3}{c}{Asym.\ clip ($C_{\mathrm{maj}}<1.0$)} \\
+\cmidrule(lr){5-7} \cmidrule(lr){8-10}
+ & & & & Acc\textsubscript{All} & Acc\textsubscript{Min} & Min\textsubscript{Bal} & Acc\textsubscript{All} & Acc\textsubscript{Min} & Min\textsubscript{Bal} \\
+\midrule
+Attr-Min. (Bald) & 4 & 1.00 & 0.699 / 0.681 & 83.48$\pm$0.52 & 75.97$\pm$1.45 & 76.14 & 79.44$\pm$2.08 & 70.69$\pm$4.82 & 70.61 \\
+ &  & 0.75 & 0.699 / \textbf{0.704} & 83.83$\pm$1.37 & 75.57$\pm$4.20 & 75.64 & 75.11$\pm$3.35 & 63.91$\pm$3.30 & 64.02 \\
+ &  & 0.30 & 0.699 / \textbf{0.739} & 83.83$\pm$0.97 & 75.10$\pm$1.36 & 75.23 & 68.26$\pm$3.60 & 59.18$\pm$2.45 & 58.82 \\
+ & 8 & 1.00 & 0.619 / 0.600 & 87.31$\pm$0.91 & 80.22$\pm$3.21 & 80.18 & 86.53$\pm$0.06 & 79.67$\pm$1.35 & 79.62 \\
+ &  & 0.75 & 0.619 / \textbf{0.652} & 86.97$\pm$0.69 & 80.14$\pm$2.72 & 80.13 & 84.19$\pm$0.71 & 75.33$\pm$3.39 & 75.57 \\
+ &  & 0.30 & 0.619 / \textbf{0.726} & 86.24$\pm$0.71 & 79.67$\pm$1.72 & 79.98 & 77.58$\pm$4.00 & 65.80$\pm$5.33 & 66.03 \\
+ & 16 & 1.00 & 0.456 / 0.444 & 88.04$\pm$0.65 & 82.51$\pm$1.18 & 82.42 & 88.24$\pm$0.53 & 81.96$\pm$0.78 & 81.85 \\
+ &  & 0.75 & 0.456 / \textbf{0.544} & 88.07$\pm$0.30 & 83.37$\pm$1.16 & 83.22 & 86.73$\pm$1.07 & 81.25$\pm$2.01 & 81.23 \\
+ &  & 0.30 & 0.456 / \textbf{0.693} & 87.73$\pm$0.26 & 80.46$\pm$1.57 & 80.40 & 83.69$\pm$3.68 & 75.49$\pm$6.42 & 75.44 \\
+\midrule
+Male$\times$Y. (Fem.\_Old) & 4 & 1.00 & 0.707 / \textbf{0.715} & 83.30$\pm$2.72 & 83.84$\pm$2.49 & 81.88 & 85.10$\pm$1.38 & 85.70$\pm$1.37 & 83.21 \\
+ &  & 0.75 & 0.707 / \textbf{0.738} & 80.49$\pm$4.75 & 81.82$\pm$4.27 & 78.93 & 77.19$\pm$6.21 & 80.16$\pm$4.07 & 76.26 \\
+ &  & 0.30 & 0.707 / \textbf{0.772} & 77.49$\pm$4.82 & 79.54$\pm$3.75 & 77.02 & 64.34$\pm$0.49 & 71.43$\pm$0.75 & 63.49 \\
+ & 8 & 1.00 & 0.627 / \textbf{0.634} & 85.57$\pm$0.65 & 86.20$\pm$0.65 & 84.11 & 85.54$\pm$0.32 & 86.29$\pm$0.41 & 84.28 \\
+ &  & 0.75 & 0.627 / \textbf{0.686} & 85.47$\pm$1.51 & 85.93$\pm$2.02 & 85.19 & 84.15$\pm$0.87 & 84.25$\pm$0.58 & 83.25 \\
+ &  & 0.30 & 0.627 / \textbf{0.759} & 84.92$\pm$2.42 & 84.93$\pm$2.83 & 83.11 & 82.23$\pm$1.27 & 82.17$\pm$1.33 & 80.03 \\
+ & 16 & 1.00 & 0.461 / \textbf{0.465} & 88.12$\pm$0.33 & 88.62$\pm$0.44 & 87.17 & 87.33$\pm$1.29 & 87.32$\pm$1.49 & 86.12 \\
+ &  & 0.75 & 0.461 / \textbf{0.579} & 87.77$\pm$1.53 & 88.24$\pm$1.87 & 86.69 & 87.53$\pm$1.12 & 87.47$\pm$1.79 & 86.32 \\
+ &  & 0.30 & 0.461 / \textbf{0.727} & 85.95$\pm$1.12 & 85.39$\pm$1.43 & 84.24 & 85.85$\pm$0.79 & 86.05$\pm$1.33 & 84.55 \\
+\bottomrule
+\end{tabular}
+\end{table*}
