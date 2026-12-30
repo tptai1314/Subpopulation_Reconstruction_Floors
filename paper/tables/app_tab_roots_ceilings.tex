@@ -1,17 +1,17 @@
 % Auto-generated from results/step1_tabular/test2_all.csv and audit caches via m10_core.py
 \begin{table}[ht]
 \centering
-\caption{Exact zero-participation certificates ($q_g=0$), calibrated noise multipliers $\sigma$, relative bisection roots $r^\star=q_g^\star/q_0$, numerical residuals $f_g(r^\star q_0)-\tau$, and signed gaps at the evaluated grid point $r_{\mathrm{train}}$ across all benchmarks (computed on unrounded audit grids; tol $\le 10^{-12}$ where interior). For CelebA \texttt{Bald}, LPIPS reference / $r=0.75$ indices are also verified directly from cache: $0.8079/0.8215$ ($+0.0136$) at $\varepsilon=4$, $0.7212/0.7680$ ($+0.0468$) at $\varepsilon=8$, and $0.5732/0.6587$ ($+0.0854$) at $\varepsilon=16$.}
+\caption{Zero-participation certificates ($q_g=0$), calibrated noise multipliers $\sigma$, relative sign-change brackets / bisection roots $r^\star=q_g^\star/q_0$, numerical residuals $f_g(r^\star q_0)-\tau$, and signed gaps at the indicated training ratio $r_{\mathrm{tr}}$. Tabular entries report sign-change brackets on the evaluated grid (8 interior brackets, 1 unattainable). The five interior Pixel roots for \texttt{4\_deer} and \texttt{Bald} were computed by bisection (tol $\le 10^{-12}$); residuals refer to the unrounded numerical roots. Entries marked ``met'' retain the baseline rate $r=1.00$. For CelebA \texttt{Bald}, LPIPS reference / $r=0.75$ indices verified directly from cache are $0.8079/0.8215$ ($+0.0136$) at $\varepsilon=4$, $0.7212/0.7680$ ($+0.0468$) at $\varepsilon=8$, and $0.5732/0.6587$ ($+0.0854$) at $\varepsilon=16$.}
 \label{tab:app_roots_ceilings}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{llrrrrrrrrr}
 \toprule
-Benchmark (Target vs.\ Ref) & $\varepsilon$ & $\sigma$ & $\underline L_{\mathrm{ref}}$ & $\underline L_g(0)$ & Blk & $\tau=\widehat\rho_{\mathrm{ref}}$ & $\widehat\rho_g(0)$ & $r^\star$ & Resid & Gap@$r_{\mathrm{tr}}$ \\
+Benchmark (Target vs.\ Ref) & $\varepsilon$ & $\sigma$ & $\underline L_{\mathrm{ref}}$ & $\underline L_g(0)$ & Blk & $\tau=\widehat\rho_{\mathrm{ref}}$ & $\widehat\rho_g(0)$ & $r^\star$ / Bracket & Resid & Gap@$r_{\mathrm{tr}}$ \\
 \midrule
 synthetic (MinB\_LowRank) & 4 & 1.6559 & 2.738 & 1.594 & Y & 0.682 & 0.638 & unatt. & --- & -0.098@0.75 \\
 synthetic (MinB\_LowRank) & 8 & 1.0804 & 2.380 & 1.594 & Y & 0.593 & 0.638 & (0.30,0.50) & --- & +0.019@0.30 \\
-synthetic (MinB\_LowRank) & 16 & 0.7690 & 1.364 & 1.594 & N & 0.340 & 0.638 & (0.75,1.00) & --- & -0.018@0.75 \\
+synthetic (MinB\_LowRank) & 16 & 0.7690 & 1.364 & 1.594 & N & 0.340 & 0.638 & (0.50,0.75) & --- & -0.018@0.75 \\
 acs\_race (Asian\_RAC6) & 4 & 1.6559 & 1.522 & 1.709 & N & 0.538 & 0.613 & (0.75,1.00) & --- & +0.018@0.75 \\
 acs\_race (Asian\_RAC6) & 8 & 1.0804 & 1.170 & 1.709 & N & 0.413 & 0.613 & (0.75,1.00) & --- & +0.061@0.75 \\
 acs\_race (Asian\_RAC6) & 16 & 0.7690 & 0.398 & 1.709 & N & 0.141 & 0.613 & (0.75,1.00) & --- & +0.153@0.75 \\

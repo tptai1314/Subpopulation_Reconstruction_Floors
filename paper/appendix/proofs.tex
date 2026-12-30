@@ -63,18 +63,29 @@ Assume $\widehat S_g>0$ and define $f(q):=\widehat\rho_g(\gamma_g(q,\sigma,T))=\
 Condition first on $D_\perp$, so the orthogonal rotation $U_g$, grid $\mathcal{G}_{\mathrm{grid}}$, and positive bandwidths $s_j=\nu_j\sqrt{\widehat V_g/k_j}>0$ are fixed deterministic quantities throughout.
 
 \textbf{(1) Scale-invariant conditional variance bound.}
-Condition further on $D_{\mathrm{est}}$, so every empirical projected vector $y_{b,i}$, second moment $\hat m_b=\frac{1}{n_{\mathrm{est}}}\sum_{i=1}^{n_{\mathrm{est}}}\|y_{b,i}\|_2^2$, and $s_j>0$ are fixed. For any deterministic scalar $a>0$, set $y'_{b,i}:=ay_{b,i}$, $s':=as_j$, and $Z'_b:=aZ_b\sim\hat f_a(\cdot;\Pi_{g,b}):=\frac{1}{n_{\mathrm{est}}}\sum_{i=1}^{n_{\mathrm{est}}}\phi_{s'}(\cdot-y'_{b,i})$. By change of variables, $\hat f_a(az;\Pi_{g,b})=a^{-k}\hat f(z;\Pi_{g,b})$, so $-\log_2\hat f(Z_b;\Pi_{g,b})=-\log_2\hat f_a(Z'_b;\Pi_{g,b})-k\log_2 a$. Since $-k\log_2 a$ is conditionally deterministic, both random variables have identical conditional variance. Applying the Gaussian-mixture log-density variance bound of \citet[Theorem~5(ii)]{goldfeld} (which applies to any finite empirical mixture with finite second moment $\hat m'_b=a^2\hat m_b$ and bandwidth $s'=as_j$) yields, for every $a>0$,
+Suppress the block index $b$, write $n:=n_{\mathrm{est}}$, $s:=s_j$, $p_i(z):=\phi_s(z-y_i)$, and $f:=n^{-1}\sum_{i=1}^n p_i$, and use natural logarithms throughout. Condition on $(D_\perp, D_{\mathrm{est}})$, so $y_1,\dots,y_n$ and $s>0$ are fixed. Let $J$ be uniform on $\{1,\dots,n\}$ and let $G\sim\mathcal{N}(0,I_k)$ be independent of $J$, so $Z:=y_J+sG\sim f$. Set $U:=\ln(p_J(Z)/f(Z))$. All expectations below condition on $(D_\perp,D_{\mathrm{est}})$. Since $f(z)\ge p_J(z)/n$, we have $U\le\ln n$, and
 \[
-  (\ln 2)^2\,\mathrm{Var}\!\big[-\log_2\hat f(Z_b;\Pi_{g,b})\,\big|\,D_{\mathrm{est}},D_\perp\big]
-  \;\le\; 9k + 16\frac{\hat m_b}{s_j^2} + 33\sqrt{k\frac{\hat m_b}{s_j^2}} + 8a\sqrt{k}\,\frac{\hat m_b}{s_j} + \frac{3}{a}\,\frac{\sqrt{\hat m_b}}{s_j^2}.
+  \mathbb{E}\big[e^{-U}\big] = \frac{1}{n}\sum_{i=1}^n \int \frac{f(z)}{p_i(z)}\,p_i(z)\,\mathrm{d}z = \int f(z)\,\mathrm{d}z = 1.
 \]
-If $\hat m_b=0$, the last four terms vanish and the bound equals $9k=c_{\mathrm{MC}}^\star(k,0)$. If $\hat m_b>0$, minimizing $Aa+B/a$ over $a>0$ with $A=8\sqrt{k}\,\hat m_b/s_j$ and $B=3\sqrt{\hat m_b}/s_j^2$ gives $2\sqrt{AB}=2\sqrt{24\sqrt{k}\,\hat m_b^{3/2}/s_j^3}=4\sqrt{6}\,k^{1/4}r_b^{3/4}$, proving \eqref{eq:scale_opt_cmc}.
+Moreover, using $\frac{1}{n}\sum_{i=1}^n D_{\mathrm{KL}}(p_i\|f)=\frac{1}{n}\sum_{i=1}^n D_{\mathrm{KL}}(p_i\|\phi_s)-D_{\mathrm{KL}}(f\|\phi_s)$ and $D_{\mathrm{KL}}(p_i\|\phi_s)=\|y_i\|_2^2/(2s^2)$,
+\[
+  \mathbb{E}[U] = \frac{1}{n}\sum_{i=1}^n D_{\mathrm{KL}}(p_i\|\phi_s) - D_{\mathrm{KL}}(f\|\phi_s)
+  \;\le\; \frac{1}{2ns^2}\sum_{i=1}^n \|y_i\|_2^2 = \frac{r_b}{2}.
+\]
+We claim that $t^2 \le (2+\ln n)(t+e^{-t}-1)$ for every $t\le\ln n$. For $t\le 0$, $e^{-t}\ge 1-t+t^2/2$ yields $t+e^{-t}-1\ge t^2/2\ge t^2/(2+\ln n)$ since $n\ge 1$. For $t\ge 0$, the function $\psi(t):=(2+t)e^{-t}-(2-t)$ satisfies $\psi(0)=0$ and $\psi'(t)=1-(1+t)e^{-t}\ge 0$, whence $(2+t)e^{-t}\ge 2-t$, i.e., $t+e^{-t}-1\ge t^2/(2+t)\ge t^2/(2+\ln n)$ for $0\le t\le\ln n$. Taking expectations gives $\mathbb{E}[U^2]\le (2+\ln n)\,\mathbb{E}[U+e^{-U}-1]=(2+\ln n)\,\mathbb{E}[U]\le (2+\ln n)r_b/2$.
+Now $-\ln f(Z) = \frac{k}{2}\ln(2\pi s^2) + \frac{1}{2}\|G\|_2^2 + U$. Because $\mathrm{Var}(\|G\|_2^2/2)=k/2$ and $\mathrm{Var}(A+B)\le 2\mathrm{Var}(A)+2\mathrm{Var}(B)$ (without requiring independence of $G$ and $U$),
+\[
+  \mathrm{Var}\!\big[-\ln f(Z)\,\big|\,D_\perp,D_{\mathrm{est}}\big]
+  \;\le\; 2\cdot\frac{k}{2} + 2\,\mathbb{E}[U^2]
+  \;\le\; k + (2+\ln n)r_b = c_{\mathrm{mix}}(k,r_b,n).
+\]
+Dividing by $(\ln 2)^2$ converts the variance to bits squared, establishing \eqref{eq:scale_opt_cmc}. Common rescaling $(y_i,s)\mapsto(ay_i,as)$ leaves $r_b=\hat m_b/s^2$ and hence $c_{\mathrm{mix}}(k,r_b,n)$ unchanged. For $n\le e^{14}$, $2+\ln n\le 16$, so $c_{\mathrm{mix}}(k,r_b,n)\le k+16r_b\le c_{\mathrm{MC}}^\star(k,r_b)$.
 
 \textbf{(2) Median-of-Means and McDiarmid simultaneous LCB.}
-Conditionally on $(D_{\mathrm{est}},D_\perp)$, each replicate $\hat h_{\mathrm{MC}}^{(r)}$ averages $M_{\mathrm{rep}}$ independent draws across $N_k$ independent blocks, so $\mathbb{E}[\hat h_{\mathrm{MC}}^{(r)}\mid D_{\mathrm{est}},D_\perp]=\hat h$ (the block-averaged plug-in entropy) and
+Conditionally on $(D_{\mathrm{est}},D_\perp)$, choose $c_b\ge c_{\mathrm{mix}}(k,r_b,n)$ deterministically before Monte Carlo sampling. Each replicate $\hat h_{\mathrm{MC}}^{(r)}$ averages $M_{\mathrm{rep}}$ independent draws (with independent mixture indices and Gaussian noise) within each block and averages over $N_k$ independent blocks, so $\mathbb{E}[\hat h_{\mathrm{MC}}^{(r)}\mid D_{\mathrm{est}},D_\perp]=\hat h$ and by \eqref{eq:scale_opt_cmc},
 \[
   \mathrm{Var}\!\big[\hat h_{\mathrm{MC}}^{(r)}\,\big|\,D_{\mathrm{est}},D_\perp\big]
-  \;\le\; \frac{1}{(\ln 2)^2 N_k^2 M_{\mathrm{rep}}}\sum_{b=1}^{N_k} c_{\mathrm{MC}}^\star(k,r_b)
+  \;\le\; \frac{1}{(\ln 2)^2 N_k^2 M_{\mathrm{rep}}}\sum_{b=1}^{N_k} c_b
   \;=\; \frac{(t_{\mathrm{MC}}^{\mathrm{MoM}})^2}{3} =: \sigma_{\mathrm{MC}}'^2.
 \]
 By Cantelli's one-sided inequality at $t=\sqrt{3}\,\sigma'_{\mathrm{MC}}=t_{\mathrm{MC}}^{\mathrm{MoM}}$, each replicate satisfies $\Pr[\hat h_{\mathrm{MC}}^{(r)}>\hat h+t_{\mathrm{MC}}^{\mathrm{MoM}}\mid D_{\mathrm{est}},D_\perp]\le \sigma_{\mathrm{MC}}'^2/(\sigma_{\mathrm{MC}}'^2+3\sigma_{\mathrm{MC}}'^2)=1/4$. Because the $B$ replicates ($B$ odd) are conditionally independent and their median exceeds $\hat h+t_{\mathrm{MC}}^{\mathrm{MoM}}$ iff at least $(B+1)/2$ replicates exceed it, stochastic monotonicity of the Binomial distribution gives

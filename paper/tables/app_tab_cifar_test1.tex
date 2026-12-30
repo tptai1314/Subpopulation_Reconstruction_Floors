@@ -1,7 +1,7 @@
 % Auto-generated from results/step2_cifar10_pilot/cifar10_test1_{pixel,lpips}.csv
 \begin{table}[ht]
 \centering
-\caption{Full 10-class CIFAR-10 subgroup audit in Pixel ($m=3{,}072$) and linearized AlexNet LPIPS ($m=32{,}768$) spaces at $\gamma\in\{2.0,5.0\}$\,bits ($n_\perp=400$, $n_{\mathrm{est}}=1{,}700$; $\Delta\widehat\rho_g$ is the drop at $n_{\mathrm{est}}=400$). Full CSVs span 44 rows per modality ($\gamma\in\{0.5,2.0,5.0,8.0\} \times 11$ groups); all 40 class decoder estimates per modality lie above their subgroup bounds.}
+\caption{Full 10-class CIFAR-10 Step~2A subgroup audit in Pixel ($m=3{,}072$) and linearized AlexNet LPIPS ($m=32{,}768$) spaces at $\gamma\in\{2.0,5.0\}$\,bits ($n_\perp=400$, $n_{\mathrm{est}}=1{,}700$; $\Delta\widehat\rho_g$ is the drop at $n_{\mathrm{est}}=400$). Full Step~2A CSVs span 44 rows per modality ($\gamma\in\{0.5,2.0,5.0,8.0\} \times 11$ groups: 4 pooled $+ 40$ class decoder evaluations, with $\min(\mathrm{RMSE}-\underline L_g)=+692.1$ Pixel and $+0.0751$ LPIPS); Table~\ref{tab:app_cifar_multistep} reports the separate Step~3A single-step and 100-step decoder checks at $\gamma\in\{2.0,5.0,8.0\}$.}
 \label{tab:app_cifar10_test1}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}

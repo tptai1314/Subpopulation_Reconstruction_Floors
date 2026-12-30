@@ -501,9 +501,9 @@ def build_tables():
                 rr = df[(df["eps_overall"] == eps) & (df["mode"] == "reweight") & (df["q_mult"] == qm)].iloc[0]
                 g_lbl = gname if row_counter == 0 else ""
                 e_lbl = f"{int(eps)}" if qm == 1.00 else ""
-                p_min = f"\\textbf{{{rp['min_pix_rho']:.3f}}}" if rp["min_pix_rho"] >= rp["maj_pix_rho"] else f"{rp['min_pix_rho']:.3f}"
+                p_min = f"\\textbf{{{rp['min_pix_rho']:.4f}}}" if rp["min_pix_rho"] >= rp["maj_pix_rho"] else f"{rp['min_pix_rho']:.4f}"
                 lines.append(
-                    f"{g_lbl} & {e_lbl} & {qm:.2f} & {rp['maj_pix_rho']:.3f} / {p_min} & "
+                    f"{g_lbl} & {e_lbl} & {qm:.2f} & {rp['maj_pix_rho']:.4f} / {p_min} & "
                     f"{rp['acc_all_mean']:.2f}$\\pm${rp['acc_all_std']:.2f} & "
                     f"{rp['acc_min_mean']:.2f}$\\pm${rp['acc_min_std']:.2f} & {rp['min_bal_acc_mean']:.2f} & "
                     f"{rr['acc_all_mean']:.2f}$\\pm${rr['acc_all_std']:.2f} & "
@@ -555,7 +555,7 @@ def build_tables():
         "% Auto-generated from results/step2_cifar10_pilot/cifar10_test1_{pixel,lpips}.csv",
         "\\begin{table}[ht]",
         "\\centering",
-        "\\caption{Full 10-class CIFAR-10 subgroup audit in Pixel ($m=3{,}072$) and linearized AlexNet LPIPS ($m=32{,}768$) spaces at $\\gamma\\in\\{2.0,5.0\\}$\\,bits ($n_\\perp=400$, $n_{\\mathrm{est}}=1{,}700$; $\\Delta\\widehat\\rho_g$ is the drop at $n_{\\mathrm{est}}=400$). Full CSVs span 44 rows per modality ($\\gamma\\in\\{0.5,2.0,5.0,8.0\\} \\times 11$ groups); all 40 class decoder estimates per modality lie above their subgroup bounds.}",
+        "\\caption{Full 10-class CIFAR-10 Step~2A subgroup audit in Pixel ($m=3{,}072$) and linearized AlexNet LPIPS ($m=32{,}768$) spaces at $\\gamma\\in\\{2.0,5.0\\}$\\,bits ($n_\\perp=400$, $n_{\\mathrm{est}}=1{,}700$; $\\Delta\\widehat\\rho_g$ is the drop at $n_{\\mathrm{est}}=400$). Full Step~2A CSVs span 44 rows per modality ($\\gamma\\in\\{0.5,2.0,5.0,8.0\\} \\times 11$ groups: 4 pooled $+ 40$ class decoder evaluations, with $\\min(\\mathrm{RMSE}-\\underline L_g)=+692.1$ Pixel and $+0.0751$ LPIPS); Table~\\ref{tab:app_cifar_multistep} reports the separate Step~3A single-step and 100-step decoder checks at $\\gamma\\in\\{2.0,5.0,8.0\\}$.}",
         "\\label{tab:app_cifar10_test1}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{3.5pt}",
@@ -592,7 +592,7 @@ def build_tables():
         "% Auto-generated from results/step2_cifar10_pilot/cifar10_step2b_pareto.csv",
         "\\begin{table}[ht]",
         "\\centering",
-        "\\caption{Separate Step~2B 1-seed CIFAR-10 pilot ($16$ independent runs, fixed EMA $0.999$, sum of unrounded runtimes $63{,}993.9$\\,s $\\approx 17.78$\\,h on L4; sum of integer-rounded column entries $63{,}993$\\,s; strictly disjoint from the $30$ Step~3A 3-seed runs in Table~\\ref{tab:cifar10_3seed}) comparing \\texttt{plain} subsampling against \\texttt{logit-adj} (CSV label \\texttt{reweight}) across $\\varepsilon\\in\\{8,16\\}$.}",
+        "\\caption{Separate Step~2B 1-seed CIFAR-10 pilot ($16$ independent runs, seed $2027$, warmup EMA $0.999$, microbatch $64$, sum of unrounded runtimes $63{,}993.9$\\,s $\\approx 17.78$\\,h on L4; sum of integer-rounded column entries $63{,}993$\\,s; strictly disjoint from the $30$ Step~3A 3-seed runs in Table~\\ref{tab:cifar10_3seed}) comparing \\texttt{plain} subsampling against \\texttt{logit-adj} (CSV label \\texttt{reweight}) across $\\varepsilon\\in\\{8,16\\}$.}",
         "\\label{tab:app_cifar_pilot}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{4.0pt}",
@@ -727,30 +727,39 @@ def build_tables():
         "% Auto-generated from results/step1_tabular/test2_all.csv and audit caches via m10_core.py",
         "\\begin{table}[ht]",
         "\\centering",
-        "\\caption{Exact zero-participation certificates ($q_g=0$), calibrated noise multipliers $\\sigma$, relative bisection roots $r^\\star=q_g^\\star/q_0$, numerical residuals $f_g(r^\\star q_0)-\\tau$, and signed gaps at the evaluated grid point $r_{\\mathrm{train}}$ across all benchmarks (computed on unrounded audit grids; tol $\\le 10^{-12}$ where interior). For CelebA \\texttt{Bald}, LPIPS reference / $r=0.75$ indices are also verified directly from cache: $0.8079/0.8215$ ($+0.0136$) at $\\varepsilon=4$, $0.7212/0.7680$ ($+0.0468$) at $\\varepsilon=8$, and $0.5732/0.6587$ ($+0.0854$) at $\\varepsilon=16$.}",
+        "\\caption{Zero-participation certificates ($q_g=0$), calibrated noise multipliers $\\sigma$, relative sign-change brackets / bisection roots $r^\\star=q_g^\\star/q_0$, numerical residuals $f_g(r^\\star q_0)-\\tau$, and signed gaps at the indicated training ratio $r_{\\mathrm{tr}}$. Tabular entries report sign-change brackets on the evaluated grid (8 interior brackets, 1 unattainable). The five interior Pixel roots for \\texttt{4\\_deer} and \\texttt{Bald} were computed by bisection (tol $\\le 10^{-12}$); residuals refer to the unrounded numerical roots. Entries marked ``met'' retain the baseline rate $r=1.00$. For CelebA \\texttt{Bald}, LPIPS reference / $r=0.75$ indices verified directly from cache are $0.8079/0.8215$ ($+0.0136$) at $\\varepsilon=4$, $0.7212/0.7680$ ($+0.0468$) at $\\varepsilon=8$, and $0.5732/0.6587$ ($+0.0854$) at $\\varepsilon=16$.}",
         "\\label{tab:app_roots_ceilings}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{3.0pt}",
         "\\begin{tabular}{llrrrrrrrrr}",
         "\\toprule",
-        "Benchmark (Target vs.\\ Ref) & $\\varepsilon$ & $\\sigma$ & $\\underline L_{\\mathrm{ref}}$ & $\\underline L_g(0)$ & Blk & $\\tau=\\widehat\\rho_{\\mathrm{ref}}$ & $\\widehat\\rho_g(0)$ & $r^\\star$ & Resid & Gap@$r_{\\mathrm{tr}}$ \\\\",
+        "Benchmark (Target vs.\\ Ref) & $\\varepsilon$ & $\\sigma$ & $\\underline L_{\\mathrm{ref}}$ & $\\underline L_g(0)$ & Blk & $\\tau=\\widehat\\rho_{\\mathrm{ref}}$ & $\\widehat\\rho_g(0)$ & $r^\\star$ / Bracket & Resid & Gap@$r_{\\mathrm{tr}}$ \\\\",
         "\\midrule",
     ]
-    # Step 1 rows from test2_all.csv
+    # Step 1 rows from test2_all.csv (DYNAMIC sign-change bracket from unrounded CSV!)
     t2_all = read_csv("results/step1_tabular/test2_all.csv")
     for (ds, eps), grp_df in t2_all.groupby(["dataset", "target_eps"], sort=False):
+        grp_df = grp_df.sort_values("mult")
         r1 = grp_df[grp_df["mult"] == 1.0].iloc[0]
         r_eval_mult = 0.30 if (ds == "synthetic" and eps == 8.0) else 0.75
         re_row = grp_df[grp_df["mult"] == r_eval_mult].iloc[0]
         blk_s = "Y" if bool(r1["prior_ceiling_blocked"]) else "N"
-        # Interval bracket from discrete grid
-        r_star_s = "unatt." if r1["min_prior_ceil_rho_lb"] < r1["maj_rho_lb"] else (
-            "1.000" if r1["min_rho_lb"] >= r1["maj_rho_lb"] else (
-                "(0.30,0.50)" if (ds == "synthetic" and eps == 8.0) else "(0.75,1.00)"
-            )
-        )
+        ms = grp_df["mult"].values
+        ds_diff = (grp_df["min_rho_lb"] - grp_df["maj_rho_lb"]).values
+        if r1["min_prior_ceil_rho_lb"] < r1["maj_rho_lb"]:
+            r_star_s = "unatt."
+        elif ds_diff[-1] >= 0.0:
+            r_star_s = "1.000 (met)"
+        else:
+            r_star_s = "unatt."
+            for ii in range(len(ms) - 1):
+                if ds_diff[ii] > 0.0 and ds_diff[ii + 1] < 0.0:
+                    r_star_s = f"({ms[ii]:.2f},{ms[ii + 1]:.2f})"
+                    break
         gap_s = f"{re_row['min_rho_lb'] - re_row['maj_rho_lb']:+.3f}@{r_eval_mult:.2f}"
-        lbl = f"{esc(ds)} ({esc(r1['min_group'])})"
+        lbl = f"{esc(ds)} ({esc(r1['min_group'])} vs {esc(r1['maj_group'])})"
+        if len(lbl) > 36:
+            lbl = f"{esc(ds)} ({esc(r1['min_group'])})"
         lines.append(
             f"{lbl} & {int(eps)} & {r1['sigma']:.4f} & {r1['maj_abs_lb']:.3f} & {r1['min_prior_ceil_abs_lb']:.3f} & "
             f"{blk_s} & {r1['maj_rho_lb']:.3f} & {r1['min_prior_ceil_rho_lb']:.3f} & {r_star_s} & --- & {gap_s} \\\\"

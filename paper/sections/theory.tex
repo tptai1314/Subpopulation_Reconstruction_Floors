@@ -70,27 +70,29 @@ With a fixed audit, including its realized Monte Carlo estimates, and $\widehat 
 
 \subsection{Scale-Invariant Median-of-Means Certification}
 
-Direct use of the single-shot Cantelli Monte Carlo margin $t_{\mathrm{MC}}=\sigma_{\mathrm{MC}}\sqrt{|\mathcal{G}_{\mathrm{grid}}|/\alpha_1-1}$ \citep{bourne} can collapse $\bar h_{\mathrm{LB},g}$ to zero on low-dimensional tabular data or small subpopulations where $N_k n_{\mathrm{est}}$ is small or $s_j\gg 1$. We tighten the Monte Carlo margin without adding distributional assumptions beyond the finite second moments required by \citet{goldfeld}.
+Direct use of the single-shot Cantelli Monte Carlo margin $t_{\mathrm{MC}}=\sigma_{\mathrm{MC}}\sqrt{|\mathcal{G}_{\mathrm{grid}}|/\alpha_1-1}$ \citep{bourne} can collapse $\bar h_{\mathrm{LB},g}$ to zero on low-dimensional tabular data or small subpopulations where $N_k n_{\mathrm{est}}$ is small or $s_j\gg 1$. Building on the Gaussian-smoothed plug-in entropy estimator of \citet{goldfeld}, we establish a self-contained, scale-invariant conditional variance bound for draws from the full empirical mixture and pair it with a Median-of-Means lower confidence bound.
 
 \begin{proposition}[Scale-invariant Median-of-Means entropy LCB]\label{prop:mom_lcb}
-Fix a single group $g$, representation $\Psi$, confidence budget $\alpha=\alpha_1+\alpha_2\in(0,1)$, calibration split $D_\perp$ (fixing $U_g$ and $s_j=\nu_j\sqrt{\widehat V_g/k_j}>0$ for all $j\in\mathcal{G}_{\mathrm{grid}}$), and an independent i.i.d.\ sample $D_{\mathrm{est}}=(x_1,\dots,x_{n_{\mathrm{est}}})\sim P_g$. For each cell $j=(k,\nu^2)\in\mathcal{G}_{\mathrm{grid}}$ with $k\mid m$ and block $b\in\{1,\dots,N_k\}$, set $y_{b,i}:=\Pi_{g,b}\Psi(x_i)$, $\hat m_b:=\frac{1}{n_{\mathrm{est}}}\sum_{i=1}^{n_{\mathrm{est}}}\|y_{b,i}\|_2^2$, and $r_b:=\hat m_b/s_j^2$.
+Fix a single group $g$, representation $\Psi$, confidence budget $\alpha=\alpha_1+\alpha_2\in(0,1)$, calibration split $D_\perp$ (fixing $U_g$ and $s_j=\nu_j\sqrt{\widehat V_g/k_j}>0$ for all $j\in\mathcal{G}_{\mathrm{grid}}$), and an independent i.i.d.\ sample $D_{\mathrm{est}}=(x_1,\dots,x_{n_{\mathrm{est}}})\sim P_g$. Write $n:=n_{\mathrm{est}}$. For each cell $j=(k,\nu^2)\in\mathcal{G}_{\mathrm{grid}}$ with $k\mid m$ and block $b\in\{1,\dots,N_k\}$ ($N_k=m/k$), set $y_{b,i}:=\Pi_{g,b}\Psi(x_i)$, $\hat m_b:=\frac{1}{n}\sum_{i=1}^{n}\|y_{b,i}\|_2^2$, and $r_b:=\hat m_b/s_j^2$.
 \begin{enumerate}
-  \item \textbf{Scale-invariant conditional variance bound.} For $Z_b\sim\hat f(\cdot;\Pi_{g,b}):=\frac{1}{n_{\mathrm{est}}}\sum_{i=1}^{n_{\mathrm{est}}}\phi_{s_j}(\cdot-y_{b,i})$,
+  \item \textbf{Scale-invariant conditional variance bound.} Condition on $(D_\perp, D_{\mathrm{est}})$. For a draw $Z_b$ from the full empirical Gaussian mixture $\hat f_b:=\frac{1}{n}\sum_{i=1}^{n}\phi_{s_j}(\cdot-y_{b,i})$, define $c_{\mathrm{mix}}(k,r,n):=k+(2+\ln n)r$. Then
   \begin{equation}\label{eq:scale_opt_cmc}
-  \begin{aligned}
-    &\mathrm{Var}\!\big[-\log_2 \hat f(Z_b;\Pi_{g,b})\,\big|\,D_{\mathrm{est}},D_\perp\big]
-    \;\le\; \frac{c_{\mathrm{MC}}^\star(k,r_b)}{(\ln 2)^2}, \\
-    &c_{\mathrm{MC}}^\star(k,r_b) := 9k + 16r_b + 33\sqrt{k r_b} + 4\sqrt{6}\,k^{1/4}r_b^{3/4}.
-  \end{aligned}
+    (\ln 2)^2\,\mathrm{Var}\!\big[-\log_2 \hat f_b(Z_b)\,\big|\,D_\perp,D_{\mathrm{est}}\big]
+    \;\le\; c_{\mathrm{mix}}(k,r_b,n).
   \end{equation}
-  \item \textbf{Exponential-tail Median-of-Means LCB.} Let $M_{\mathrm{rep}}\ge 1$ be chosen deterministically from $(D_{\mathrm{est}},D_\perp,k,\nu^2)$, and let $B$ be the smallest odd integer satisfying $\Pr[\mathrm{Binomial}(B,1/4)\ge(B+1)/2]\le \alpha_1/|\mathcal{G}_{\mathrm{grid}}|$. Draw $B$ conditionally independent replicates $\hat h_{\mathrm{MC}}^{(1)},\dots,\hat h_{\mathrm{MC}}^{(B)}$, each averaging $M_{\mathrm{rep}}$ draws per block independently across $b=1,\dots,N_k$, and set
+  The bound is unchanged under common rescaling of the centers and bandwidth. For $n\le e^{14}$, a conservative coefficient is
+  \[
+    c_{\mathrm{MC}}^\star(k,r) := 9k + 16r + 33\sqrt{kr} + 4\sqrt{6}\,k^{1/4}r^{3/4},
+  \]
+  since $c_{\mathrm{mix}}(k,r,n)\le k + 16r \le c_{\mathrm{MC}}^\star(k,r)$.
+  \item \textbf{Exponential-tail Median-of-Means LCB.} Choose each variance coefficient $c_b \ge c_{\mathrm{mix}}(k,r_b,n)$ and integer $M_{\mathrm{rep}}\ge 1$ deterministically from $(D_\perp,D_{\mathrm{est}},k,\nu^2)$ before Monte Carlo sampling, and let $B$ be the smallest odd integer satisfying $\Pr[\mathrm{Binomial}(B,1/4)\ge(B+1)/2]\le \alpha_1/|\mathcal{G}_{\mathrm{grid}}|$. Within each of $B$ independent replicates, draw the mixture index and Gaussian noise independently for each draw and block, average within each block, average over blocks to obtain $\hat h_{\mathrm{MC}}^{(1)},\dots,\hat h_{\mathrm{MC}}^{(B)}$, and take the median across replicates:
   \begin{equation}\label{eq:mom_margin}
   \begin{aligned}
     \tilde h_{\mathrm{MC}} &:= \mathrm{median}\big(\hat h_{\mathrm{MC}}^{(1)},\dots,\hat h_{\mathrm{MC}}^{(B)}\big), \\
-    t_{\mathrm{MC}}^{\mathrm{MoM}} &:= \sqrt{\frac{3}{(\ln 2)^2 N_k^2 M_{\mathrm{rep}}}\sum_{b=1}^{N_k} c_{\mathrm{MC}}^\star(k,r_b)}.
+    t_{\mathrm{MC}}^{\mathrm{MoM}} &:= \sqrt{\frac{3\sum_{b=1}^{N_k} c_b}{(\ln 2)^2 N_k^2 M_{\mathrm{rep}}}}.
   \end{aligned}
   \end{equation}
-  Combined with McDiarmid's sampling correction $t_{\mathrm{MD}}(n_{\mathrm{est}}):=H_b(1/n_{\mathrm{est}})\sqrt{\frac{n_{\mathrm{est}}}{2}\ln(|\mathcal{G}_{\mathrm{grid}}|/\alpha_2)}$, the lower bound $\bar h_{\mathrm{LB},g}(k,s_j):=\tilde h_{\mathrm{MC}}-t_{\mathrm{MC}}^{\mathrm{MoM}}-t_{\mathrm{MD}}(n_{\mathrm{est}})\le \bar h_{U_g}(k,s_j)$ holds simultaneously over all $j\in\mathcal{G}_{\mathrm{grid}}$ (and all $\gamma\ge 0$ evaluated from those same grid cells) with probability at least $1-\alpha$.
+  Combined with McDiarmid's sampling correction $t_{\mathrm{MD}}(n):=H_b(1/n)\sqrt{\frac{n}{2}\ln(|\mathcal{G}_{\mathrm{grid}}|/\alpha_2)}$, the lower bound $\bar h_{\mathrm{LB},g}(k,s_j):=\tilde h_{\mathrm{MC}}-t_{\mathrm{MC}}^{\mathrm{MoM}}-t_{\mathrm{MD}}(n)\le \bar h_{U_g}(k,s_j)$ holds simultaneously over all $j\in\mathcal{G}_{\mathrm{grid}}$ (and all $\gamma\ge 0$ evaluated from those same grid cells) with probability at least $1-\alpha$.
 \end{enumerate}
 \end{proposition}
 
